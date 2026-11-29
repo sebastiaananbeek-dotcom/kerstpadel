@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Beveiliging van de padel-app.
+// Iedereen mag kijken (lezen). Alleen beheerders mogen iets veranderen (schrijven).
+// Een beheerder is iemand die is ingelogd EN in de lijst "beheerders" staat.
+// Die lijst kan alleen via de Firebase Console worden aangepast, niet vanuit de app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ingelogd() {
+      return request.auth != null;
+    }
+
+    function isBeheerder() {
+      return ingelogd()
+        && exists(/databases/$(database)/documents/beheerders/$(request.auth.uid));
+    }
+
+    // Welk toernooi nu actief is.
+    match /app/instellingen {
+      allow read: if true;
+      allow write: if isBeheerder()
+        && request.resource.data.keys().hasOnly(['actief'])
+        && request.resource.data.actief is string
+        && request.resource.data.actief.size() < 40;
+    }
+
+    // Een toernooi: naam, spelerslijst, indeling, invallers en POWER UP buddies.
+    match /toernooien/{toernooiId} {
+      allow read: if true;
+      allow create, update: if isBeheerder() && geldigToernooi(request.resource.data);
+      allow delete: if false;
+
+      // Uitslagen: elk een eigen document, zodat gelijktijdige invoer elkaar niet overschrijft.
+      match /uitslagen/{uitslagId} {
+        allow read: if true;
+        allow create, update: if isBeheerder()
+          && uitslagId == string(request.resource.data.r) + '_' + string(request.resource.data.c)
+          && geldigeUitslag(request.resource.data);
+        allow delete: if isBeheerder();
+      }
+    }
+
+    // Lijst met beheerders. Elke beheerder mag alleen zijn eigen regel lezen. Schrijven kan alleen via de Console.
+    match /beheerders/{uid} {
+      allow read: if ingelogd() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    function geldigToernooi(d) {
+      return d.keys().hasOnly(['naam', 'players', 'ranked', 'higherBetter', 'subs', 'buddies', 'aangemaakt', 'door'])
+        && d.naam is string && d.naam.size() <= 80
+        && d.ranked is list && d.ranked.size() >= 16 && d.ranked.size() <= 64
+        && d.players is list && d.players.size() <= 200
+        && d.higherBetter is bool
+        && d.subs is map
+        && d.buddies is map;
+    }
+
+    function geldigeUitslag(d) {
+      return d.keys().hasOnly(['r', 'c', 'w', 'a', 'b', 'door', 'tijd'])
+        && d.r is int && d.r >= 1 && d.r <= 6
+        && d.c is int && d.c >= 1 && d.c <= 16
+        && d.w in ['A', 'B']
+        && d.a is int && d.b is int
+        && d.a >= 0 && d.a <= 99 && d.b >= 0 && d.b <= 99
+        // de winnaar heeft altijd meer games
+        && ((d.w == 'A' && d.a > d.b) || (d.w == 'B' && d.b > d.a))
+        && d.door == request.auth.uid
+        && d.tijd == request.time;
+    }
+  }
+}

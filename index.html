@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1512">
+<meta name="description" content="Live baanindeling en uitslagen van het padeltoernooi bij Padel Centrum Bol.">
+<style>[hidden]{display:none!important}html,body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Kerstpadel 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* Layout: huisstijl Padel Centrum Bol. Donkere hal, limoen accent, banen als groene velden met witte lijnen.
+   Rondes: links smalle uitslagenlijst, rechts de plattegrond van de hal met de volgende ronde. */
+:root{
+  --bg:#0f1512; --panel:#151d19; --panel-2:#1b2520; --line:#2a3731; --fg:#eef1ea; --muted:#8f9c94;
+  --lime:#c6d93b; --lime-ink:#141a07; --turf:#3c5642; --turf-2:#34503b; --chalk:rgba(238,241,234,.78);
+  --chip:#17241c; --warn:#e8a24a; --loss:#e0533d; --pu:#ff4fcf;
+  --display:"Archivo","Arial Black",Arial,sans-serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1500px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:42px;height:42px;flex:none}
+.brand b{font-family:var(--display);font-weight:800;font-size:1rem;line-height:1.05;letter-spacing:.03em;text-transform:uppercase}
+.brand b span{color:var(--lime)}
+.views{display:flex;align-items:center;gap:14px;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase}
+.views .sep{color:var(--lime)}
+.vtab{all:unset;cursor:pointer;color:var(--muted);padding:6px 2px;border-bottom:2px solid transparent}
+.vtab:hover{color:var(--fg)}
+.vtab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--lime)}
+.vtab:disabled{opacity:.35;cursor:not-allowed}
+.vtab:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+
+/* hero */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kicker{font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+h1,h2,h3{font-family:var(--display);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:0;text-wrap:balance;line-height:.95}
+h1{font-size:clamp(2.2rem,5vw,3.4rem)}
+h2{font-size:1.7rem}
+.dot{color:var(--lime)}
+.sub{color:var(--muted);margin:8px 0 0;max-width:60ch}
+.label{font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* buttons */
+button,.filebtn{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:9px 16px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--lime)}
+button:focus-visible,.filebtn:focus-within,input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink);font-weight:700}
+.primary:disabled{opacity:.4;cursor:not-allowed}
+.danger{color:var(--warn)}
+.filebtn{position:relative}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:.88rem;color:var(--muted)}
+.pill{display:inline-flex;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:5px}
+.pill.ok{background:var(--lime);color:var(--lime-ink)}
+.pill.bad{background:rgba(232,162,74,.15);color:var(--warn)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:.92rem}
+label.chk input{accent-color:var(--lime)}
+.msg{font-size:.9rem;padding:8px 12px;border-radius:7px}
+.msg.ok{background:rgba(198,217,59,.12);color:var(--lime)}
+.msg.err{background:rgba(232,162,74,.12);color:var(--warn)}
+.confirm{background:rgba(232,162,74,.12);color:var(--warn);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* spelers */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.tablebox{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel-2);font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+td input{font:inherit;color:var(--fg);background:transparent;border:1px solid transparent;border-radius:5px;padding:3px 6px;width:100%}
+td input:hover{border-color:var(--line)}
+td.num{width:70px;color:var(--lime);font-weight:700}
+td.rt{width:110px}
+
+/* ronde tabs */
+.boardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;padding:8px 14px;line-height:1.15;background:var(--panel)}
+.tab b{font-family:var(--display);font-weight:900;font-size:1.3rem}
+.tab span{font-size:.72rem;color:var(--muted);font-weight:500}
+.tab[aria-selected="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.tab[aria-selected="true"] span{color:#3c4510}
+
+.admin{position:relative}
+.admin summary{list-style:none;cursor:pointer;font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+.admin summary::-webkit-details-marker{display:none}
+.admin summary::after{content:" \25BE"}
+.admin[open] summary{color:var(--fg);border-color:var(--lime)}
+.admin summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.adminmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px;z-index:5;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+.duo{display:grid;grid-template-columns:minmax(270px,1fr) 3fr;gap:24px;align-items:start}
+@media (max-width:1150px){.duo{grid-template-columns:1fr}}
+
+/* uitslagen links */
+.results{display:flex;flex-direction:column;gap:8px}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.res header{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px}
+.res header b{font-family:var(--display);font-weight:800;font-size:.95rem;text-transform:uppercase}
+.res header span{font-size:.72rem;color:var(--muted)}
+.res .pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 6px 6px}
+.team{all:unset;box-sizing:border-box;cursor:pointer;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;font-size:.84rem;min-width:0}
+.team .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .t{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.team:hover{border-color:var(--lime)}
+.team:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+.team.won{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.team.won .t{color:#3c4510}
+.team.won .t::after{content:" · wint"}
+.team.lost{opacity:.45}
+.res .wait,.res .foot{font-size:.74rem;color:var(--muted);padding:0 10px 8px}
+
+/* plattegrond rechts */
+.plan{display:grid;grid-template-columns:1fr .62fr 1fr 1fr;grid-template-areas:"b2 b3 b5 b6" "b1 b3 b4 b7" "info info info b8" "info info info b9";gap:1.4rem 1.6rem;align-items:start}
+.plan .info{grid-area:info;align-self:end;display:flex;flex-direction:column;gap:10px;padding:8px 4px}
+.plan .info h2{font-size:clamp(2rem,3.6vw,3.2rem)}
+.court{position:relative;padding-top:12px;min-width:0}
+.court .tag{position:absolute;top:0;left:10px;z-index:2;background:var(--lime);color:var(--lime-ink);font-family:var(--display);font-weight:900;font-size:.95rem;letter-spacing:.02em;text-transform:uppercase;padding:2px 9px;border-radius:4px}
+.court .lvl{position:absolute;top:2px;right:6px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.turf{background:var(--turf);border-radius:4px;padding:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lines{position:relative;overflow:hidden;border:2px solid var(--chalk);display:grid;grid-template-columns:1fr 6px 1fr;aspect-ratio:2/1}
+/* echte maten: dubbelbaan 20 x 10 m (2:1), single 20 x 6 m */
+.lines .net{background:repeating-linear-gradient(to bottom,var(--chalk) 0 3px,transparent 3px 6px);margin:-2px 0}
+.half{position:relative;display:flex;flex-direction:column;justify-content:space-around;gap:6px;padding:10px 8px}
+/* padelbaan: servicelijn op 6,95 m van het net, dus 30,5% van de achterwand. Middenlijn loopt van net tot servicelijn. */
+.half::before{content:"";position:absolute;top:50%;border-top:1.5px solid var(--chalk);opacity:.7}
+.half.a::before{left:30.5%;right:0} .half.b::before{left:0;right:30.5%}
+.half.a::after,.half.b::after{content:"";position:absolute;top:0;bottom:0;border-left:1.5px solid var(--chalk);opacity:.7}
+.half.a::after{left:30.5%} .half.b::after{right:30.5%}
+.slot{position:relative;z-index:1;background:var(--chip);border-radius:5px;padding:7px 8px;text-align:center;font-weight:600;font-size:1.02rem;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.06em;margin-top:1px}
+.slot small.up{color:var(--lime)} .slot small.down{color:var(--warn)} .slot small.same{color:var(--muted)}
+/* staande baan */
+.court.vert .lines{grid-template-columns:1fr;grid-template-rows:1fr 6px 1fr;aspect-ratio:1/2}
+.court.vert .lines .net{background:repeating-linear-gradient(to right,var(--chalk) 0 3px,transparent 3px 6px);margin:0 -2px}
+.court.vert .half::before{left:50%;right:auto;border-top:none;border-left:1.5px solid var(--chalk)}
+.court.vert .half.a::before{top:30.5%;bottom:0} .court.vert .half.b::before{top:0;bottom:30.5%}
+.court.vert .half.a::after,.court.vert .half.b::after{left:0;right:0;border-left:none;border-top:1.5px solid var(--chalk)}
+.court.vert .half.a::after{top:30.5%;bottom:auto} .court.vert .half.b::after{top:auto;bottom:30.5%}
+.court.single .lines{aspect-ratio:20/6;grid-template-columns:1fr}
+.court.single .turf{opacity:.4}
+.court.single .tag{background:var(--muted)}
+.empty{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;font-size:.88rem;color:var(--chalk);position:relative;z-index:1}
+@media (max-width:820px){
+  .plan{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));grid-template-areas:none}
+  .plan > *{grid-area:auto!important}
+  .plan .info{order:-1;grid-column:1/-1}
+  .court.vert .lines{grid-template-columns:1fr 6px 1fr;grid-template-rows:none;aspect-ratio:2/1}
+  .court.vert .lines .net{background:repeating-linear-gradient(to bottom,var(--chalk) 0 3px,transparent 3px 6px);margin:-2px 0}
+}
+.planwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg button{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 12px}
+.seg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.banner{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem 2rem;flex-wrap:wrap;padding:1rem 1.4rem;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.banner .when{display:flex;align-items:flex-end;gap:1.4rem;flex-wrap:wrap}
+.banner .rnd{display:flex;flex-direction:column;gap:.3rem}
+.banner .rnd .label{color:var(--lime);font-size:.8rem}
+.banner .rnd b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:2rem;line-height:.95}
+.banner .time{font-family:var(--display);font-weight:900;font-size:5.2rem;line-height:.82;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.banner .time .dot{color:var(--lime)}
+.banner .state{display:inline-block;background:var(--lime);color:var(--lime-ink);font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:4px;align-self:flex-start}
+.banner .state.next{background:transparent;color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime)}
+.banner .clock{text-align:right;display:flex;flex-direction:column;gap:.2rem}
+.banner .clock b{font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.banner .steps{display:flex;gap:5px;margin-top:.5rem}
+.banner .steps i{width:1.6rem;height:.4rem;border-radius:2px;background:var(--line)}
+.banner .steps i.on{background:var(--lime)}
+.leftcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{flex-wrap:nowrap}
+button.small{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;color:var(--muted)}
+html.fs #fsBtn{display:none}
+/* Hoofdscherm 1920 x 1080: alles op één scherm, maten schalen mee met de hoogte */
+@media (min-width:760px){
+  html.fit{font-size:min(1.48vh,.82vw)}
+  html.fit .hero,html.fit .foot2{display:none}
+  html.fit .wrap{max-width:none;padding-block:.8rem;gap:.9rem}
+  html.fit .top{padding-bottom:.7rem}
+  html.fit .duo{grid-template-columns:24rem minmax(0,1fr);gap:1.6rem}
+  html.fit .leftcol{gap:.55rem}
+  html.fit .tabs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:.35rem}
+  html.fit .tab{padding:.35rem .6rem}
+  html.fit .tab b{font-size:1.2rem}
+  html.fit .tab span{font-size:.62rem}
+  html.fit .results{gap:.4rem}
+  html.fit .res header{padding:.25rem .6rem}
+  html.fit .res header b{font-size:.9rem}
+  html.fit .res .pair{padding:0 .4rem .4rem;gap:.3rem}
+  html.fit .team{padding:.45rem .6rem;font-size:.95rem}
+  html.fit .res .foot{display:none}
+  html.fit .team .t{display:none}
+  html.fit .team{gap:0;line-height:1.3}
+  html.fit .ctrl{flex-wrap:nowrap}
+  html.fit .seg button,html.fit button.small,html.fit .admin summary{padding:.4rem .6rem;font-size:.7rem}
+  html.fit .planwrap{gap:1rem}
+  html.fit .banner{padding:.8rem 1.2rem}
+  html.fit .banner .time{font-size:6.6rem}
+  html.fit .banner .rnd b{font-size:2.6rem}
+  html.fit .banner .clock b{font-size:2.8rem}
+  html.fit .plan .info h2{font-size:4rem}
+  html.fit .plan .info .note{font-size:1.2rem}
+  html.fit .court .tag{font-size:1.25rem}
+  html.fit .court .lvl{display:none}
+  html.fit .plan{--cw:min(calc((100vh - 27.5rem - 40px) / 1.8), calc((100vw - 8rem) / 3.6));grid-template-columns:var(--cw) calc(var(--cw) * .6) var(--cw) var(--cw);justify-content:center}
+  html.fit .court.vert{align-self:center}
+}
+.plan .info.bigclock{align-self:center;justify-self:center;align-items:center;text-align:center;gap:.4rem}
+.bigclock .label{font-size:1rem;color:var(--lime);letter-spacing:.3em}
+.bigclock b{font-family:var(--display);font-weight:900;font-size:clamp(5rem,11vw,12rem);line-height:.85;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html.fit .bigclock b{font-size:13rem}
+html.fit .bigclock .label{font-size:1.4rem}
+.topctrl{flex:1;display:flex;align-items:center;justify-content:center;gap:.8rem;min-width:0;flex-wrap:wrap}
+.topctrl .tabs,html.fit .topctrl .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.35rem}
+.topctrl .tab{padding:.3rem .7rem}
+.topctrl .tab b{font-size:1.15rem}
+.topctrl .tab span{font-size:.6rem}
+.topctrl .ctrl{flex-wrap:nowrap;gap:.8rem}
+button.half{font:inherit;color:inherit;background:transparent;border:none;border-radius:0;cursor:pointer;text-align:center;width:100%;min-width:0;transition:background .15s}
+button.half:hover{background:rgba(198,217,59,.14)}
+button.half:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+button.half.won{background:rgba(198,217,59,.32)}
+button.half.won .slot{background:var(--lime);color:var(--lime-ink)}
+button.half.won .slot small{color:#3c4510}
+button.half.lost{background:rgba(224,83,61,.30)}
+button.half.lost .slot{background:var(--loss);color:#fff}
+button.half.lost .slot small{color:#ffe1db}
+.rbadge{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.78rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;padding:.2rem .6rem;border-radius:4px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+button.half.won .rbadge{background:var(--lime-ink);color:var(--lime);box-shadow:0 0 0 2px var(--lime),0 2px 8px rgba(0,0,0,.35)}
+button.half.lost .rbadge{background:#5c1a10;color:#ffd5cc;box-shadow:0 0 0 2px var(--loss),0 2px 8px rgba(0,0,0,.35)}
+html.fit .rbadge{font-size:.95rem}
+.court.done .tag::after{content:" ✓"}
+.nextbtn{align-self:center;font-size:.9rem;letter-spacing:.12em;text-transform:uppercase;padding:.7rem 1.1rem;border-color:var(--lime);color:var(--lime)}
+.nextbtn:hover{background:var(--lime);color:var(--lime-ink)}
+.slot.pending{background:transparent;border:1.5px dashed var(--chalk);color:var(--chalk);font-weight:500;font-size:.85rem}
+.slot.pending small{color:var(--muted)}
+.admin{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40}
+.admin summary{background:var(--panel)}
+.admin .adminmenu{top:auto;bottom:calc(100% + 6px)}
+.bigphase{align-self:center}
+.banner .bigphase .state.phase{font-family:var(--display);font-weight:900;font-size:2.6rem;letter-spacing:.02em;line-height:1;padding:.5rem 1.2rem;border-radius:8px}
+.banner .bigphase .state.phase.next{box-shadow:inset 0 0 0 4px var(--lime)}
+.bigclock{padding:.8rem 2.4rem 1.2rem;border-radius:18px}
+.warnmsg:empty{display:none}
+.warnmsg{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bigclock.warn{animation:clockflash 1s steps(1,end) infinite}
+.bigclock.warn .label{color:inherit;font-weight:900;letter-spacing:.12em}
+@keyframes clockflash{0%{background:var(--lime);color:var(--lime-ink)}50%{background:transparent;color:var(--lime)}}
+@media (prefers-reduced-motion:reduce){.bigclock.warn{animation:none;background:var(--lime);color:var(--lime-ink)}}
+.adminmenu{display:flex;flex-direction:column;gap:6px}
+.slot small.sub{color:var(--warn)}
+.drawer{position:fixed;inset:0;z-index:60;background:rgba(5,8,6,.6);display:flex;justify-content:flex-end}
+.drawerbox{width:min(560px,100%);height:100%;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:20px max(20px,env(safe-area-inset-right,0px)) 40px 20px;display:flex;flex-direction:column;gap:14px;font-size:15px}
+.drawerhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drawerhead h3{font-size:1.8rem}
+.drawer .search{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--fg);width:100%}
+.sublist{display:flex;flex-direction:column}
+.subrow{display:grid;grid-template-columns:2.2rem 1fr auto auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:.95rem}
+.subrow .rk{color:var(--lime);font-weight:800;font-variant-numeric:tabular-nums}
+.subrow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subrow .nm small{color:var(--warn)}
+.subrow .wh{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.subform{display:flex;flex-direction:column;gap:10px;padding:12px;margin:6px 0 10px;background:var(--panel-2);border:1px solid var(--lime);border-radius:10px}
+.subform label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.subform label.chk{flex-direction:row;color:var(--fg);font-size:.95rem}
+.subform input[name=nn],.subform select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.subform fieldset{border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.suberr{color:var(--warn);font-size:.85rem}
+.suberr:empty{display:none}
+.subact{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.subact li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem;background:var(--panel-2);border-radius:7px;padding:7px 10px}
+.subact li button{margin-left:auto}
+.court.powerup .turf{box-shadow:0 0 0 3px var(--pu),0 0 26px rgba(255,79,207,.55)}
+.puflag{position:absolute;top:0;right:8px;z-index:3;background:var(--pu);color:#fff;font-family:var(--display);font-weight:900;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:4px;white-space:nowrap}
+html.fit .puflag{font-size:1rem}
+.court.final .turf{box-shadow:0 0 0 4px var(--lime),0 0 34px rgba(198,217,59,.55)}
+.finalflag{position:absolute;top:-.9rem;right:8px;z-index:3;background:var(--lime);color:var(--lime-ink);font-family:var(--display);font-weight:900;font-size:2rem;line-height:1;letter-spacing:.06em;text-transform:uppercase;padding:.3rem 1rem;border-radius:6px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+html.fit .finalflag{font-size:2.4rem}
+.slot.buddy{background:var(--pu);color:#fff}
+.slot.buddy small{color:#ffe3f6;text-transform:uppercase;letter-spacing:.08em}
+.court.free .turf{opacity:.75}
+.freeplay{flex-direction:column;gap:.2rem}
+.freeplay b{font-family:var(--display);font-weight:900;font-size:1.6rem;text-transform:uppercase;color:var(--lime);letter-spacing:.02em}
+.freeplay span{font-size:.95rem;color:var(--fg)}
+.court.free .tag{background:var(--muted)}
+.pills{display:flex;gap:.4rem;flex-wrap:wrap}
+.banner .state.info{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.banner .state.phase{font-size:1rem;padding:.3rem .8rem}
+.banner .state.phase.now{background:var(--lime);color:var(--lime-ink)}
+.banner .state.phase.next{background:transparent;color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime)}
+.banner .state.phase.past{background:var(--line);color:var(--muted)}
+.banner .state.phase.later{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--muted)}
+.alert{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:1rem}
+.alertbox{background:var(--lime);color:var(--lime-ink);border-radius:14px;padding:2rem 3rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+.alertbox .label{color:var(--lime-ink);font-size:1.1rem}
+.alertbox b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(2rem,5vw,5rem);line-height:.95;max-width:18ch}
+.alertbox span{font-size:1.4rem;font-weight:600}
+.alertbox .sec{font-family:var(--display);font-weight:800;font-size:2rem;font-variant-numeric:tabular-nums}
+html.blink,html.blink body{animation:flash 1s steps(1,end) infinite}
+@keyframes flash{0%{background:var(--bg)}50%{background:#3b4410}}
+html.blink .turf{animation:flashturf 1s steps(1,end) infinite}
+@keyframes flashturf{0%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}50%{box-shadow:0 0 0 4px var(--lime)}}
+@media (prefers-reduced-motion:reduce){html.blink,html.blink body,html.blink .turf{animation:none}}
+.winners{display:flex;flex-direction:column;gap:2.4rem;justify-content:center;min-height:calc(100vh - 8rem)}
+.podium:has(.champ){display:flex;justify-content:center}
+.champ{display:flex;flex-direction:column;align-items:center;gap:2rem;text-align:center}
+.champnames{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(2.6rem,5vw,5.5rem);line-height:1.02;color:var(--lime)}
+.champblock{width:min(26rem,80vw);height:16rem;border-radius:14px 14px 0 0;background:var(--lime);color:var(--lime-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem}
+.champblock b{font-family:var(--display);font-weight:900;font-size:9rem;line-height:.85}
+.champblock span{font-size:1.1rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase}
+.winhead{display:flex;flex-direction:column;gap:.4rem;align-items:center;text-align:center}
+.wintitle{font-size:clamp(2.4rem,5.5vw,5.6rem)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:1.2rem;max-width:62rem;width:100%;margin:0 auto}
+.pod{display:flex;flex-direction:column;gap:.8rem;align-items:stretch;text-align:center;min-width:0}
+.podnames{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.5rem;line-height:1.15}
+.pod.p1 .podnames{font-size:2rem;color:var(--lime)}
+.block{border-radius:10px 10px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:1rem;gap:.2rem}
+.block b{font-family:var(--display);font-weight:900;font-size:4.5rem;line-height:.9}
+.block span{font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.p1 .block{height:13rem;background:var(--lime);color:var(--lime-ink)}
+.p2 .block{height:9.5rem;background:var(--turf);color:var(--fg)}
+.p3 .block{height:7rem;background:var(--turf-2);color:var(--fg)}
+.ranklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20rem,100%),1fr));gap:.4rem 1.2rem;max-width:90rem;width:100%;margin:0 auto}
+.rk{display:flex;gap:.8rem;align-items:baseline;padding:.35rem .6rem;border-bottom:1px solid var(--line);font-size:.95rem;min-width:0}
+.rk b{font-family:var(--display);font-weight:900;color:var(--lime);min-width:2rem;font-variant-numeric:tabular-nums}
+.rk > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbd{color:var(--muted);font-style:italic;font-weight:400;text-transform:none}
+.foot2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.foot2 span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:8px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Uitbreidingen: games, statistieken, login, QR, live ===== */
+.mode-live .wrap{display:none}
+.mode-admin #live{display:none}
+.syncbar{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.syncbar i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.syncbar.ok i{background:var(--lime)}
+.syncbar.off i{background:var(--warn)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:var(--panel-2);border:1px solid var(--warn);color:var(--fg);padding:10px 16px;border-radius:10px;font-size:.95rem;max-width:min(560px,calc(100% - 32px));box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.ok{border-color:var(--lime)}
+/* score invoeren */
+.modal{position:fixed;inset:0;z-index:70;background:rgba(5,8,6,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.modalbox{width:min(640px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px;font-size:16px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modalbox h3{font-size:1.9rem}
+.sdgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.sdgrid{grid-template-columns:1fr}}
+.sdteam{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;border:2px solid var(--line);background:var(--panel-2);transition:background .15s,border-color .15s}
+.sdteam.win{background:rgba(198,217,59,.14);border:2px solid var(--lime)}
+.sdteam.lose{background:rgba(224,83,61,.14);border:2px solid var(--loss)}
+.sdteam .label{color:inherit;font-weight:800}
+.sdteam.win .label{color:var(--lime)} .sdteam.lose .label{color:#ff9a88}
+.sdteam b{font-size:1.05rem;line-height:1.3}
+.stepper{display:grid;grid-template-columns:3.2rem 1fr 3.2rem;gap:8px;align-items:center}
+.stepper button{font-size:1.6rem;font-weight:800;padding:6px 0;line-height:1}
+.stepper input{font:inherit;font-family:var(--display);font-weight:900;font-size:2.6rem;text-align:center;width:100%;background:var(--panel-2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:4px 0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sdrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sdrow .grow{margin-left:auto}
+.rbadge .gm{margin-left:.35em}
+/* statistieken */
+.stats{display:flex;flex-direction:column;gap:1rem}
+.stathead{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.stathead h2{font-size:clamp(2rem,4vw,3.4rem)}
+.statbox{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 13rem)}
+.stattable td,.stattable th{padding:.45rem .8rem}
+.stattable td.n,.stattable th.n{text-align:right;font-variant-numeric:tabular-nums}
+.stattable tr:first-child td{color:var(--lime);font-weight:800}
+.stattable td.pos{color:var(--lime);font-weight:800;width:3rem}
+.stattable .plus{color:var(--lime)} .stattable .min{color:#ff9a88}
+.stattable small{color:var(--muted)}
+/* login en QR */
+.overlay{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay.dim{background:rgba(5,8,6,.85)}
+.loginbox{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px;font-size:16px}
+.loginbox h2{font-size:2.2rem}
+.loginbox label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.loginbox input{font:inherit;font-size:1rem;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.qrbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:2rem 2.4rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;max-width:100%}
+.qrbox h2{font-size:clamp(2rem,4vw,3.6rem)}
+.qrcode{background:#fff;padding:18px;border-radius:12px;line-height:0}
+.qrcode img,.qrcode canvas{display:block;width:min(52vh,78vw)!important;height:auto!important}
+.qrurl{font-size:1.2rem;font-weight:700;color:var(--lime);word-break:break-all}
+.tname{font:inherit;font-size:1rem;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:16rem}
+
+/* ===== Live: alleen bekijken, voor telefoons (9:16) ===== */
+#live{max-width:760px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px;font-size:16px}
+.lhead{display:flex;align-items:center;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.lhead svg{width:36px;height:36px;flex:none}
+.lhead .lt{flex:1;min-width:0}
+.lhead .lt span{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700}
+.lhead h1{font-size:1.3rem;line-height:1.05;overflow-wrap:anywhere}
+.lstatus{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--line);color:var(--muted);white-space:nowrap}
+.lstatus.ok{background:rgba(198,217,59,.16);color:var(--lime)}
+.lstatus.ok::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:6px;vertical-align:middle;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.lstatus.ok::before{animation:none}}
+.lsearch{display:flex;flex-direction:column;gap:10px}
+.lsearch input{font:inherit;font-size:1.05rem;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+.lme{background:var(--panel);border:1px solid var(--lime);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.lme h2{font-size:1.4rem}
+.lmeitem{display:grid;grid-template-columns:4.2rem 1fr;gap:10px;align-items:start;padding-top:10px;border-top:1px solid var(--line)}
+.lmeitem .tm{font-family:var(--display);font-weight:900;font-size:1.25rem;line-height:1}
+.lmeitem .tm small{display:block;font-family:var(--body);font-size:.72rem;font-weight:700;color:var(--lime);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+.lmeitem .det{font-size:.95rem;line-height:1.4;min-width:0}
+.lmeitem .det b{color:var(--fg)}
+.lmeitem .res{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;margin-top:4px}
+.res.win{background:var(--lime);color:var(--lime-ink)} .res.lose{background:var(--loss);color:#fff} .res.open{background:var(--line);color:var(--muted)}
+.lseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.lseg button{border:none;background:transparent;padding:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.85rem;color:var(--muted)}
+.lseg button[aria-selected="true"]{background:var(--lime);color:var(--lime-ink)}
+.lrounds{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.lrounds button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;padding:8px 12px;line-height:1.15}
+.lrounds button b{font-family:var(--display);font-weight:900;font-size:1.2rem}
+.lrounds button span{font-size:.66rem;color:var(--muted)}
+.lrounds button[aria-selected="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.lrounds button[aria-selected="true"] span{color:#3c4510}
+.lroundhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lroundhead h2{font-size:2rem}
+.lroundhead .state{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:5px}
+.lroundhead .state.now{background:var(--lime);color:var(--lime-ink)}
+.lroundhead .state.next{box-shadow:inset 0 0 0 2px var(--lime);color:var(--lime)}
+.lroundhead .state.past,.lroundhead .state.later{background:var(--line);color:var(--muted)}
+.lcourts{display:flex;flex-direction:column;gap:10px}
+.lcourt{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lcourt header{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--turf)}
+.lcourt header b{font-family:var(--display);font-weight:900;font-size:1.15rem;text-transform:uppercase;background:var(--lime);color:var(--lime-ink);padding:1px 8px;border-radius:4px}
+.lcourt header .fl{font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:4px;background:var(--pu);color:#fff}
+.lcourt header .fl.fin{background:var(--lime-ink);color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+.lcourt header .lv{margin-left:auto;font-size:.7rem;color:var(--chalk);letter-spacing:.1em;text-transform:uppercase}
+.lcourt.final{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+.lcourt.powerup{border-color:var(--pu);box-shadow:0 0 0 2px var(--pu)}
+.lteam{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:10px 12px}
+.lteam .nm{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:600}
+.lteam .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lteam .nm small{font-size:.72rem;font-weight:700;color:var(--muted)}
+.lteam .nm .pend{color:var(--muted);font-weight:500;font-style:italic}
+.lteam .nm .bud{color:var(--pu)}
+.lteam .nm .me{color:var(--lime);font-weight:800}
+.lteam .sc{font-family:var(--display);font-weight:900;font-size:2rem;min-width:2.6rem;text-align:center;line-height:1}
+.lteam.win{background:rgba(198,217,59,.12)} .lteam.win .sc{color:var(--lime)}
+.lteam.lose .sc{color:#ff9a88} .lteam.lose .nm{opacity:.8}
+.lvs{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:0 12px;display:flex;align-items:center;gap:10px}
+.lvs::before,.lvs::after{content:"";flex:1;border-top:1px solid var(--line)}
+.lfree{padding:12px;color:var(--muted);font-size:.95rem}
+.lfree b{color:var(--lime);text-transform:uppercase;font-family:var(--display);font-weight:900;margin-right:6px}
+.lchamp{background:var(--lime);color:var(--lime-ink);border-radius:14px;padding:16px;text-align:center}
+.lchamp span{font-size:.75rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.lchamp b{display:block;font-family:var(--display);font-weight:900;font-size:1.7rem;text-transform:uppercase;line-height:1.1;margin-top:6px}
+.lstand{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lstand table{font-size:.92rem}
+.lstand th,.lstand td{padding:8px 10px;white-space:normal}
+.lstand td.n,.lstand th.n{text-align:right;white-space:nowrap}
+.lstand td.pos{color:var(--lime);font-weight:800;width:2.2rem}
+.lstand tr.me td{background:rgba(198,217,59,.12)}
+.lfoot{font-size:.8rem;color:var(--muted);text-align:center}
+.lempty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1d2a20"/><circle cx="24" cy="24" r="15" fill="none" stroke="#c6d93b" stroke-width="2.6"/><path d="M19 10.5c5.5 4 5.5 23 0 27" fill="none" stroke="#c6d93b" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <b>Padel<br>Centrum <span>Bol</span></b>
+    </div>
+    <div class="topctrl" id="topctrl" hidden>
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="ctrl">
+          <div class="row" style="gap:6px">
+            <button id="qrBtn" type="button" class="small" title="QR-code voor live meekijken">QR</button>
+            <button id="fsBtn" type="button" class="small" title="Volledig scherm" aria-label="Volledig scherm">⤢</button>
+            <details class="admin" id="adminBox">
+              <summary>Admin</summary>
+              <div class="adminmenu"><button id="statsBtn" type="button">Statistieken</button><button id="qrBtn2" type="button">QR-code tonen</button><button id="subsBtn" type="button">Spelers aanpassen</button><button id="resetBtn" type="button" class="danger">Uitslagen wissen</button><button id="logoutBtn" type="button" hidden>Uitloggen</button></div>
+            </details>
+          </div>
+        </div>
+    </div>
+    <nav class="views" role="tablist" aria-label="Onderdelen">
+      <button class="vtab" id="vSpelers" data-v="spelers" role="tab" type="button">Spelers</button>
+      <span class="sep">/</span>
+      <button class="vtab" id="vRondes" data-v="rondes" role="tab" type="button">Baanindeling</button>
+      <span class="sep">/</span>
+      <button class="vtab" id="vWin" data-v="winnaars" role="tab" type="button">Winnaars</button>
+      <span class="syncbar" id="syncbar"><i></i><span>Lokaal</span></span>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="kicker">Ladder toernooi · Book. Play. Repeat.</div>
+      <h1><span class="tnameText">Kerstpadel 2026</span><span class="dot">.</span></h1>
+      <p class="sub">Winnen is een baan omhoog, verliezen een baan omlaag. Op je nieuwe baan speel je tegen je vorige partner.</p>
+    </div>
+  </div>
+
+  <section class="panel" id="setup">
+    <div class="row" style="justify-content:space-between">
+      <h2>Spelers<span class="dot">.</span></h2>
+      <span id="countPill" class="pill"></span>
+    </div>
+    <p class="note">Upload een Excel of CSV met een kolom <b>Naam</b> en een kolom <b>Rating</b>. Zonder kopjes gebruikt de app kolom A als naam en kolom B als rating. Zonder rating telt de volgorde van de lijst. Je kunt namen en ratings hieronder ook aanpassen.</p>
+    <div class="row">
+      <label class="filebtn">Bestand kiezen<input type="file" id="file" accept=".xlsx,.xls,.csv,.txt"></label>
+      <button id="demoBtn" type="button">Voorbeeldnamen</button>
+      <button id="clearBtn" type="button" class="danger">Lijst leegmaken</button>
+      <label class="chk"><input type="checkbox" id="higherBetter"> Hoogste getal is de beste rating (laat uit als 0 of 1 de beste is, zoals bij de KNLTB)</label>
+    </div>
+    <div id="importMsg"></div>
+    <div class="tablebox"><table><thead><tr><th>Plek</th><th>Naam</th><th>Rating</th></tr></thead><tbody id="playerRows"></tbody></table></div>
+    <div class="row">
+      <label class="chk">Naam toernooi <input class="tname" id="tname" value="Kerstpadel 2026" autocomplete="off"></label>
+    </div>
+    <div class="row">
+      <button id="buildBtn" class="primary" type="button">Maak indeling</button>
+      <span class="note" id="buildNote"></span>
+    </div>
+    <div id="buildConfirm"></div>
+  </section>
+
+  <section id="winners" hidden class="winners">
+    <div class="winhead">
+      <div class="kicker">Eindstand</div>
+      <h2 class="wintitle">Winnaars <span class="tnameText">Kerstpadel 2026</span><span class="dot">.</span></h2>
+      <p class="note" id="winNote"></p>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div class="ranklist" id="ranklist"></div>
+  </section>
+
+  <section id="stats" hidden class="stats">
+    <div class="stathead">
+      <div><div class="kicker">Admin</div><h2>Statistieken<span class="dot">.</span></h2></div>
+      <div class="row"><span class="note" id="statNote"></span><button id="statsBack" type="button">Terug naar baanindeling</button></div>
+    </div>
+    <div class="statbox"><table class="stattable"><thead><tr><th>#</th><th>Speler</th><th class="n">Wedstrijden</th><th class="n">Gewonnen games</th><th class="n">Verloren games</th><th class="n">Saldo</th></tr></thead><tbody id="statRows"></tbody></table></div>
+  </section>
+
+  <section id="board" hidden>
+    <div class="planwrap">
+      <div id="confirmBox"></div>
+      <div class="banner" id="banner"></div>
+      <div class="plan" id="plan"></div>
+    </div>
+  </section>
+
+
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawerbox" role="dialog" aria-label="Spelers aanpassen">
+      <div class="drawerhead"><h3>Spelers aanpassen<span class="dot">.</span></h3><button id="drawerClose" type="button">Sluiten</button></div>
+      <p class="note">Valt iemand uit? Kies de speler en vul de naam van de invaller in. De invaller neemt de plek op de ladder over. Kies eenmalig voor één ronde, of rest van het toernooi. Ook handig om een typefout in een naam te verbeteren (kies dan ronde 14:00 en rest van het toernooi).</p>
+      <div id="subActive"></div>
+      <input class="search" id="subSearch" placeholder="Zoek een speler" autocomplete="off">
+      <div class="sublist" id="subList"></div>
+    </div>
+  </div>
+
+
+  <div class="modal" id="scoreDlg" hidden>
+    <div class="modalbox" role="dialog" aria-modal="true" aria-labelledby="sdTitle">
+      <h3 id="sdTitle">Uitslag</h3>
+      <div class="sdgrid">
+        <div class="sdteam" id="sdA"><span class="label" id="sdAlab">Team A</span><b id="sdANames"></b>
+          <div class="stepper"><button type="button" data-step="a" data-d="-1" aria-label="Minder games team A">−</button><input id="sdIA" type="number" inputmode="numeric" min="0" max="99" aria-label="Games team A"><button type="button" data-step="a" data-d="1" aria-label="Meer games team A">+</button></div></div>
+        <div class="sdteam" id="sdB"><span class="label" id="sdBlab">Team B</span><b id="sdBNames"></b>
+          <div class="stepper"><button type="button" data-step="b" data-d="-1" aria-label="Minder games team B">−</button><input id="sdIB" type="number" inputmode="numeric" min="0" max="99" aria-label="Games team B"><button type="button" data-step="b" data-d="1" aria-label="Meer games team B">+</button></div></div>
+      </div>
+      <div class="suberr" id="sdErr" role="alert"></div>
+      <div class="sdrow"><button type="button" class="primary" id="sdSave">Opslaan</button><button type="button" id="sdCancel">Annuleren</button><button type="button" id="sdDel" class="danger grow">Uitslag verwijderen</button></div>
+      <p class="note">Vul de games van beide teams in. Het team met de meeste games wint. Bij gelijke stand telt het beslissende punt als winnende game.</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="loginBox" hidden>
+    <div class="loginbox">
+      <div class="kicker">Beheer</div>
+      <h2>Inloggen<span class="dot">.</span></h2>
+      <p class="note">Log in met het beheerdersaccount om uitslagen in te voeren. Kijken kan iedereen zonder account via de QR-code.</p>
+      <label>E-mailadres<input id="lgEmail" type="email" autocomplete="username"></label>
+      <label>Wachtwoord<input id="lgPw" type="password" autocomplete="current-password"></label>
+      <div class="suberr" id="lgErr" role="alert"></div>
+      <div class="row"><button type="button" class="primary" id="lgBtn">Inloggen</button><button type="button" id="lgOut" hidden>Uitloggen</button></div>
+    </div>
+  </div>
+
+  <div class="overlay dim" id="qrOverlay" hidden>
+    <div class="qrbox">
+      <div class="kicker">Live meekijken</div>
+      <h2>Scan en volg alles live<span class="dot">.</span></h2>
+      <div class="qrcode" id="qrCode"></div>
+      <div class="qrurl" id="qrUrl"></div>
+      <button type="button" id="qrClose">Sluiten</button>
+    </div>
+  </div>
+  <div class="foot2"><span>Tik op de baan op het winnende team</span><span style="--x:0">Banen 1 t/m 7 en 9 · baan 8 (single) doet niet mee</span></div>
+</div>
+
+<section id="live" aria-label="Live meekijken">
+  <header class="lhead">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1d2a20"/><circle cx="24" cy="24" r="15" fill="none" stroke="#c6d93b" stroke-width="2.6"/><path d="M19 10.5c5.5 4 5.5 23 0 27" fill="none" stroke="#c6d93b" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <div class="lt"><span>Padel Centrum Bol · live</span><h1 class="tnameText">Kerstpadel 2026</h1></div>
+    <span class="lstatus" id="lStatus">Laden</span>
+  </header>
+  <div class="lsearch">
+    <input id="lSearch" type="search" list="lNames" placeholder="Zoek je naam" autocomplete="off" aria-label="Zoek je naam">
+    <datalist id="lNames"></datalist>
+    <div id="lMe"></div>
+  </div>
+  <div class="lseg" role="tablist"><button type="button" role="tab" data-lv="games">Wedstrijden</button><button type="button" role="tab" data-lv="stand">Stand</button></div>
+  <div id="lGames">
+    <div class="lrounds" id="lRounds" role="tablist"></div>
+    <div class="lroundhead" id="lRoundHead"></div>
+    <div class="lcourts" id="lCourts"></div>
+  </div>
+  <div id="lStand" hidden></div>
+  <p class="lfoot">Alleen bekijken. Uitslagen worden ingevoerd op het grote scherm in de hal en verschijnen hier vanzelf.</p>
+</section>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+const TIMES = {1:"14:00",2:"14:30",3:"15:00",4:"15:30",5:"16:00",6:"16:30"};
+// Twee standen van dezelfde app: ?beheer is het grote scherm (invoer), zonder ?beheer is het de live weergave (alleen kijken).
+const PARAMS = new URLSearchParams(location.search);
+const MODE = PARAMS.has("beheer") ? "admin" : "live";
+document.documentElement.classList.add(MODE === "admin" ? "mode-admin" : "mode-live");
+let SYNC = null;          // Firebase-koppeling (null = lokale modus, alles blijft in deze browser)
+let IS_ADMIN = false;     // ingelogd met een account dat in de lijst beheerders staat
+const MAXP = 64, MINP = 16;
+const KEY = "padel-ladder-v1";
+// Indeling op basis van het aantal spelers. L = aantal banen op de ladder, a = banen om 14:00, b = banen om 14:30,
+// m = aantal lege plekken die een POWER UP buddy invult.
+function layoutFor(n){ const L = Math.ceil(n/4), a = Math.ceil(L/2); return {n, L, a, b: L-a, m: L*4-n}; }
+let LAY = layoutFor(64);
+function syncLayout(){ LAY = layoutFor(state.ranked ? state.ranked.length : 64); }
+// Minder banen nodig? Dan valt eerst baan 9 af, daarna 7, 6, enzovoort. Baan 8 (single) doet nooit mee.
+const courtList = k => k>=8 ? [1,2,3,4,5,6,7,9] : Array.from({length:k},(_,i)=>i+1);
+const phys = c => c<=LAY.a ? courtList(LAY.a)[c-1] : courtList(LAY.b)[c-LAY.a-1];
+const GHOST = i => "__G"+i;
+const isGhost = n => typeof n==="string" && n.startsWith("__G");
+function seeds(){ const s = state.ranked.slice(); for(let i=1;i<=LAY.m;i++) s.push(GHOST(i)); return s; }
+let state = { players: [], higherBetter: false, scaleV3: true, demo: false, ranked: null, results: {}, games: {}, round: 1, view: null, subs: {perm:{}, once:{}}, buddies: {}, tname: "Kerstpadel 2026", tid: null };
+
+// Alleen het beheerscherm bewaart iets lokaal. De live weergave schrijft nooit.
+function save(){ if(MODE !== "admin") return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.players)) state = Object.assign(state, s); }catch(e){}
+  if(!state.scaleV3){ state.higherBetter = false; state.scaleV3 = true; }
+  state.subs = state.subs || {}; state.subs.perm = state.subs.perm || {}; state.subs.once = state.subs.once || {}; state.buddies = state.buddies || {};
+  state.games = state.games || {}; state.tname = state.tname || "Kerstpadel 2026"; }
+// Weergavenaam: de ladder rekent met de oorspronkelijke naam, op het scherm staat de invaller.
+function dn(name, r){
+  if(isGhost(name)) return (state.buddies[r] && state.buddies[r][name]) || "POWER UP buddy";
+  const o = state.subs.once[r] && state.subs.once[r][name]; if(o) return o;
+  const p = state.subs.perm[name]; if(p && r >= p.from) return p.name;
+  return name;
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Spelers ---------- */
+function demoPlayers(n = 59){
+  const f = ["Anne","Bas","Cor","Daan","Eva","Fleur","Gijs","Hanna","Iris","Jesse","Kim","Lars","Mila","Noah","Olaf","Puck"];
+  const l = ["de Vries","Jansen","Bakker","Visser"];
+  const out = []; let i = 0;
+  for(const a of l) for(const b of f){ out.push({name: b+" "+a, rating: +(0.5 + i*0.15).toFixed(2)}); i++; }
+  return out.slice(0, n).sort((x,y)=> (x.name.length%3) - (y.name.length%3));
+}
+// Volgorde: hoogste rating eerst (of laagste, als het vinkje uit staat). Bij gelijke rating op alfabet.
+const ratingNum = v => { const t = String(v ?? "").trim().replace(",", "."); if(t==="") return null; const x = parseFloat(t); return isNaN(x) ? null : x; };
+function rankedList(){
+  const ps = state.players.filter(p => String(p.name).trim()).map(p=>({name:String(p.name).trim(), r:ratingNum(p.rating)}));
+  ps.sort((a,b)=>{
+    if(a.r===null && b.r!==null) return 1;
+    if(b.r===null && a.r!==null) return -1;
+    if(a.r!==null && b.r!==null && a.r!==b.r) return state.higherBetter ? b.r-a.r : a.r-b.r;
+    return a.name.localeCompare(b.name, "nl", {sensitivity:"base"});
+  });
+  return ps.map(p=>p.name);
+}
+// Zolang er nog geen uitslagen zijn, volgt de indeling meteen de spelerslijst.
+function autoSync(){
+  const hasResults = Object.values(state.results||{}).some(o=>Object.keys(o).length);
+  const list = rankedList();
+  if(SYNC) return;
+  if(!hasResults && list.length>=MINP && list.length<=MAXP && new Set(list).size===list.length){
+    state.ranked = list; state.buddies = {}; state.subs = {perm:{}, once:{}};
+  }
+}
+function renderPlayers(){
+  const ranked = rankedList();
+  const pos = new Map(ranked.map((n,i)=>[n,i+1]));
+  $("playerRows").innerHTML = state.players.map((p,i)=>`<tr>
+    <td class="num">${pos.get(String(p.name).trim()) ?? ""}</td>
+    <td><input id="pn${i}" data-i="${i}" data-k="name" value="${esc(p.name)}" aria-label="Naam speler ${i+1}"></td>
+    <td class="rt"><input id="pr${i}" data-i="${i}" data-k="rating" value="${esc(p.rating)}" inputmode="decimal" aria-label="Rating speler ${i+1}"></td></tr>`).join("")
+    || `<tr><td colspan="3" class="note" style="padding:16px">Nog geen spelers. Upload een bestand of laad de voorbeeldnamen.</td></tr>`;
+  const n = ranked.length, names = new Set(ranked);
+  let problem = "";
+  if(n < MINP) problem = `${n} spelers, minimaal ${MINP}`;
+  else if(n > MAXP) problem = `${n} spelers, maximaal ${MAXP}`;
+  else if(names.size !== n) problem = "Dubbele namen";
+  const lay = layoutFor(n);
+  $("countPill").className = "pill " + (problem ? "bad" : "ok");
+  $("countPill").textContent = problem || `${n} spelers · ${lay.a} banen om 14:00 · ${lay.b} om 14:30`;
+  $("buildBtn").disabled = !!problem;
+  let note = "";
+  if(problem) note = names.size!==n && n>=MINP && n<=MAXP ? "Maak elke naam uniek, dan kun je verder." : `Je hebt tussen de ${MINP} en ${MAXP} spelers nodig.`;
+  else {
+    if(lay.m) note = `Er ${lay.m===1?"is":"zijn"} ${lay.m} plek${lay.m===1?"":"ken"} over. ${lay.m===1?"De laagst geplaatste speler krijgt":"De laagst geplaatste spelers krijgen"} een POWER UP buddy: een speler die op dat moment vrij is, gekozen door loting. `;
+    if(lay.L < 16) note += `Er ${16-lay.L===1?"valt":"vallen"} ${16-lay.L} wedstrijd${16-lay.L===1?"":"en"} per uur af, eerst baan 9, dan baan 7. `;
+    if(state.demo) note += "Dit zijn voorbeeldnamen. Upload je eigen lijst voor het echte toernooi. ";
+    if(SYNC) note += "Klik op Maak indeling om de lijst live te zetten op alle schermen.";
+  }
+  $("buildNote").textContent = note;
+}
+$("playerRows").addEventListener("input", e=>{
+  const t = e.target; if(!t.dataset.k) return;
+  state.players[+t.dataset.i][t.dataset.k] = t.value; state.demo = false; autoSync(); save();
+  clearTimeout(window._rt); window._rt = setTimeout(()=>{ const a=document.activeElement?.id; renderPlayers(); if(a) $(a)?.focus(); }, 500);
+});
+$("higherBetter").addEventListener("change", e=>{ state.higherBetter = e.target.checked; autoSync(); save(); renderPlayers(); renderBoard(); });
+$("demoBtn").onclick = ()=>{ state.players = demoPlayers(); state.demo = true; autoSync(); save(); renderBoard(); renderPlayers(); $("importMsg").innerHTML=""; };
+$("clearBtn").onclick = ()=>{ state.players = []; state.demo = false; save(); renderPlayers(); };
+
+$("file").addEventListener("change", async e=>{
+  const f = e.target.files[0]; if(!f) return; e.target.value = "";
+  const msg = $("importMsg");
+  try{
+    if(typeof XLSX === "undefined") throw new Error("De Excel lezer is niet geladen. Probeer een CSV bestand.");
+    const wb = XLSX.read(await f.arrayBuffer(), {type:"array"});
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:"", raw:true})
+      .filter(r => r.some(c => String(c).trim() !== ""));
+    if(!rows.length) throw new Error("Het bestand is leeg.");
+    const low = r => r.map(c=>String(c).trim().toLowerCase());
+    const isName = h => /^(naam|name|speler|player|deelnemer|volledige naam)/.test(h);
+    const isRate = h => /(rating|niveau|level|score|punten|elo|playtomic|rank|plek|positie|klassering)/.test(h);
+    // kopregel zoeken in de eerste 10 regels (er kan een titel boven staan)
+    let hi = rows.slice(0,10).findIndex(r => r.every(c=>ratingNum(c)===null) && low(r).some(h=>isName(h)||/^voornaam/.test(h)||isRate(h)));
+    const head = hi>=0 ? low(rows[hi]) : [];
+    const body = hi>=0 ? rows.slice(hi+1) : rows;
+    const cols = Math.max(...body.map(r=>r.length));
+    const numShare = c => { const v = body.map(r=>r[c]).filter(x=>String(x).trim()!==""); return v.length ? v.filter(x=>ratingNum(x)!==null).length / v.length : 0; };
+    // Kolommen kiezen. Werkt ook met exports van Microsoft of Google Forms, waar een lege kolom "Naam"
+    // kan staan en de vragen als kop gebruikt worden ("Wat is je naam?").
+    const filled = c => body.length ? body.filter(r=>String(r[c]??"").trim()!=="").length / body.length : 0;
+    const pickBest = test => { let best=-1, sc=0; head.forEach((h,c)=>{ if(test(h)){ const v=filled(c); if(v>sc){ sc=v; best=c; } } }); return sc>=0.5 ? best : -1; };
+    const vi = pickBest(h=>/voornaam|first ?name/.test(h));
+    const ai = pickBest(h=>/achternaam|last ?name|surname/.test(h));
+    const tv = pickBest(h=>/tussenvoegsel/.test(h));
+    const onlyPart = h => /tussenvoegsel|first ?name|last ?name|surname/.test(h) || (/voornaam/.test(h) && !/achternaam/.test(h)) || (/achternaam/.test(h) && !/voor/.test(h));
+    let ni = pickBest(h=>/naam|name|speler|player|deelnemer/.test(h) && !/e-?mail|team|partner/.test(h) && !onlyPart(h));
+    const mailLike = c => body.filter(r=>/@|^anoniem|^anonymous/i.test(String(r[c]??""))).length > body.length/2;
+    if(ni<0 && (vi<0 || ai<0)){ ni = [...Array(cols).keys()].find(c=>filled(c)>=0.5 && numShare(c)<0.5 && !mailLike(c)) ?? 0; }
+    let ri = -1, rs = 0;
+    head.forEach((h,c)=>{ if(isRate(h)){ const v = numShare(c)*filled(c); if(v>rs){ rs=v; ri=c; } } });
+    if(ri<0){ ri = [...Array(cols).keys()].find(c=>c!==ni && c!==vi && c!==ai && filled(c)>=0.5 && numShare(c)>=0.8) ?? -1; }
+    const useSplit = vi>=0 && ai>=0 && ni<0;
+    state.players = body.map(r=>({
+      name: (useSplit ? [r[vi], tv>=0 ? r[tv] : "", r[ai]].map(x=>String(x??"").trim()).filter(Boolean).join(" ") : String(r[ni] ?? "")).trim(),
+      rating: ri>=0 ? String(r[ri] ?? "").trim() : ""
+    })).filter(p=>p.name);
+    if(!state.players.length) throw new Error("Ik vond geen kolom met namen. Zorg dat er een kolom is met \"naam\" in de kop, of zet de namen in kolom A.");
+    state.demo = false; autoSync(); save(); renderPlayers(); renderBoard();
+    const colName = ri>=0 ? (head[ri] ? `kolom "${esc(rows[hi][ri])}"` : `kolom ${String.fromCharCode(65+ri)}`) : "";
+    msg.innerHTML = `<div class="msg ok">${state.players.length} spelers ingelezen uit ${esc(f.name)}. ${ri>=0 ? `Gesorteerd op ${colName}, ${state.higherBetter?"hoogste":"laagste"} eerst. Bij gelijke rating op alfabet.` : "Geen rating gevonden, de volgorde van de lijst telt."}</div>`;
+  }catch(err){
+    msg.innerHTML = `<div class="msg err">Dit bestand kon ik niet lezen. ${esc(err.message)}</div>`;
+  }
+});
+
+/* ---------- Ladderlogica ---------- */
+const courtsOf = r => { const st = r%2 ? 1 : LAY.a+1, en = r%2 ? LAY.a : LAY.L; return Array.from({length:en-st+1},(_,i)=>st+i); };
+function makeEngine(seed, results){
+  const memo = {}, A0 = LAY.a, L0 = LAY.L, M = LAY.m;
+  // bronnen van een baan: [ronde, baan, "W" of "L"]. Baan A0 en A0+1 zijn het overstappunt tussen de blokken.
+  function src(r,c){
+    if(r<=2) return null;
+    if(r%2){ const pa=r-2;
+      if(c===1) return [[pa,1,"W"],[pa,2,"W"]];
+      if(c<A0) return [[pa,c-1,"L"],[pa,c+1,"W"]];
+      return [[pa,A0-1,"L"],[r-1,A0+1,"W"]];
+    }
+    const pb=r-2;
+    if(c===A0+1) return [[r-3,A0,"L"],[pb,A0+2,"W"]];
+    if(c<L0) return [[pb,c-1,"L"],[pb,c+1,"W"]];
+    return [[pb,L0-1,"L"],[pb,L0,"L"]];
+  }
+  function game(r,c){
+    const k = r+"-"+c; if(k in memo) return memo[k];
+    let A, B;
+    if(r<=2){
+      const b=(c-1)*4, q=[seed[b],seed[b+1],seed[b+2],seed[b+3]];
+      // onderste baan met lege plekken: de laagst geplaatste speler speelt samen met een POWER UP buddy
+      if(c===L0 && M===1){ A=[q[0],q[1]]; B=[q[2],q[3]]; }
+      else if(c===L0 && M>=2){ A=[q[0],q[2]]; B=[q[1],q[3]]; }
+      else { A=[q[0],q[3]]; B=[q[1],q[2]]; }
+    }
+    else{
+      const s = src(r,c);
+      const pick = ([rr,cc,t]) => t==="W" ? W(rr,cc) : L(rr,cc);
+      const X = pick(s[0]), Y = pick(s[1]);
+      if(!X||!Y) return memo[k]=null;
+      A=[X[0],Y[0]]; B=[X[1],Y[1]];
+    }
+    return memo[k]={A,B};
+  }
+  function res(r,c){ return (results[r]||{})[c]; }
+  function W(r,c){ const g=game(r,c), x=res(r,c); return g&&x ? (x==="A"?g.A:g.B) : null; }
+  function L(r,c){ const g=game(r,c), x=res(r,c); return g&&x ? (x==="A"?g.B:g.A) : null; }
+  function partial(r,c){
+    const g = game(r,c); if(g) return g;
+    const s = src(r,c);
+    const pick = ([rr,cc,t]) => (t==="W" ? W(rr,cc) : L(rr,cc)) || [null,null];
+    const X = pick(s[0]), Y = pick(s[1]);
+    return {A:[X[0],Y[0]], B:[X[1],Y[1]]};
+  }
+  return {game,W,L,res,src,partial};
+}
+
+/* ---------- POWER UP buddy ---------- */
+// Een lege plek wordt ingevuld door een speler die op dat moment vrij is: iemand die het half uur ervoor speelde
+// (en nu niet meedoet). Wie het minst vaak buddy was gaat voor, daarna loting. De keuze wordt bewaard.
+function assignBuddies(e, r){
+  if(!LAY.m) return false;
+  const inRound = x => courtsOf(x).flatMap(c=>{ const g=e.partial(x,c); return [...g.A,...g.B]; }).filter(Boolean);
+  const playing = new Set(inRound(r));
+  const ghosts = [...playing].filter(isGhost);
+  if(!ghosts.length) return false;
+  let pool = r===1 ? inRound(2) : inRound(r-1);
+  if(r%2 && r>1){ const g=e.partial(r-1, LAY.a+1); const ex=new Set([...g.A,...g.B]); pool = pool.filter(n=>!ex.has(n)); }
+  pool = pool.filter(n=>n && !isGhost(n) && !playing.has(n));
+  // wie in een andere ronde al buddy was, komt niet nog een keer aan de beurt
+  const used = new Set(); for(const [rr,m] of Object.entries(state.buddies)) if(+rr!==r) for(const n of Object.values(m)) used.add(n);
+  const count = {}; for(const m of Object.values(state.buddies)) for(const n of Object.values(m)) count[n]=(count[n]||0)+1;
+  const cur = state.buddies[r] = state.buddies[r] || {};
+  let changed = false;
+  for(const gh of Object.keys(cur)) if(!playing.has(gh) || playing.has(cur[gh]) || !pool.includes(cur[gh]) || used.has(cur[gh])){ delete cur[gh]; changed = true; }
+  for(const gh of ghosts){
+    if(cur[gh]) continue;
+    const taken = new Set(Object.values(cur));
+    const fresh = pool.filter(n=>!taken.has(n) && !used.has(n));
+    const cand = fresh.length ? fresh : pool.filter(n=>!taken.has(n));
+    if(!cand.length) continue;
+    const min = Math.min(...cand.map(n=>count[n]||0));
+    const best = cand.filter(n=>(count[n]||0)===min);
+    cur[gh] = best[Math.floor(Math.random()*best.length)];
+    count[cur[gh]] = (count[cur[gh]]||0)+1; changed = true;
+  }
+  return changed;
+}
+
+/* ---------- Weergave ---------- */
+function eng(){ syncLayout(); return makeEngine(seeds(), state.results); }
+function applyView(){
+  const on = !!state.ranked;
+  if(!on) state.view = "spelers";
+  const v = state.view || "rondes";
+  $("setup").hidden = v !== "spelers";
+  $("board").hidden = v !== "rondes";
+  $("winners").hidden = v !== "winnaars";
+  $("stats").hidden = v !== "stats";
+  if(v === "stats" && on) renderStats();
+  document.documentElement.classList.toggle("fit", v === "rondes" || v === "winnaars" || v === "stats");
+  $("vWin").disabled = !on;
+  if(v === "winnaars" && on) renderWinners();
+  $("topctrl").hidden = v !== "rondes";
+  $("vRondes").disabled = !on;
+  ["vSpelers","vRondes","vWin"].forEach(id=>$(id).setAttribute("aria-selected", String($(id).dataset.v === v)));
+}
+document.querySelector(".views").addEventListener("click", ev=>{
+  const b = ev.target.closest(".vtab"); if(!b || b.disabled) return;
+  state.view = b.dataset.v; save(); applyView();
+});
+
+function renderBoard(){
+  if(MODE !== "admin") return;
+  const on = !!state.ranked;
+  applyView();
+  if(!on) return;
+  const e = eng(), r = state.round;
+  $("tabs").innerHTML = [1,2,3,4,5,6].map(x=>{
+    const cs = courtsOf(x), k = cs.length, done = cs.filter(c=>e.res(x,c) && e.game(x,c)).length, ready = cs.filter(c=>e.game(x,c)).length;
+    const status = done===k ? "klaar" : ready===k ? `${done} van ${k} uitslagen` : `${ready} van ${k} banen bekend`;
+    return `<button class="tab" role="tab" aria-selected="${x===r}" data-r="${x}"><b>${TIMES[x]}</b><span>${status}</span></button>`;
+  }).join("");
+  renderPlan(e, r);
+  if(!$("winners").hidden) renderWinners();
+  if(!$("stats").hidden) renderStats();
+  tick();
+}
+
+function renderPlan(e, r){
+  if(canWrite() && assignBuddies(e, r)) commitBuddies(r);
+  const levels = courtsOf(r);
+  const byPhys = {}; levels.forEach(c=>byPhys[phys(c)] = c);
+  const prevCourt = p => { for(let x=r-1; x>=1; x--) for(const c of courtsOf(x)){ const g=e.game(x,c); if(g && (g.A.includes(p)||g.B.includes(p))) return c; } return null; };
+  const slot = (p,c,from)=>{
+    if(!p){ const [xx,cc,t] = from; return `<div class="slot pending">${t==="W"?"Winnaar":"Verliezer"} baan ${phys(cc)}<small>${TIMES[xx]}</small></div>`; }
+    if(isGhost(p)) return `<div class="slot buddy">${esc(dn(p,r))}<small>power up buddy</small></div>`;
+    const pc = prevCourt(p); let tag = "";
+    if(pc){ const cls = pc>c ? "up" : pc<c ? "down" : "same"; tag = `<small class="${cls}">${pc>c?"↑":pc<c?"↓":"="} van baan ${phys(pc)}</small>`; }
+    const shown = dn(p, r);
+    if(shown !== p) tag = `<small class="sub">invaller</small>`;
+    return `<div class="slot">${esc(shown)}${tag}</div>`;
+  };
+  const court = b=>{
+    const vert = b===3 ? " vert" : "";
+    if(b===8) return `<div class="court single" style="grid-area:b8"><span class="tag">Baan 8</span><div class="turf"><div class="lines"><div class="empty">Single · niet in gebruik</div></div></div></div>`;
+    const c = byPhys[b];
+    if(!c) return `<div class="court free${vert}" style="grid-area:b${b}"><span class="tag">Baan ${b}</span><div class="turf"><div class="lines"><div class="empty freeplay"><b>Baan vrij</b><span>Vrijspelen voor wie zin heeft</span></div></div></div></div>`;
+    const tag = `<span class="tag">Baan ${b}</span><span class="lvl">niveau ${c}</span>`;
+    const g = e.game(r,c), x = g ? e.res(r,c) : null, gm = x ? gamesOf(r,c) : null;
+    const pgAll = e.partial(r,c), pu = [...pgAll.A,...pgAll.B].some(isGhost);
+    let inner;
+    if(!g){
+      const pg = e.partial(r,c), sr = e.src(r,c);
+      const half = (t,ps)=>`<div class="half ${t.toLowerCase()}">${slot(ps[0],c,sr[0])}${slot(ps[1],c,sr[1])}</div>`;
+      inner = `${half("A",pg.A)}<div class="net"></div>${half("B",pg.B)}`;
+    } else {
+      const half = (t,ps)=>`<button type="button" class="half ${t.toLowerCase()} ${x?(x===t?"won":"lost"):""}" data-c="${c}" data-t="${t}" aria-pressed="${x===t}" aria-label="${esc(dn(ps[0],r))} en ${esc(dn(ps[1],r))} winnen op baan ${b}">${slot(ps[0],c)}${slot(ps[1],c)}${x?`<span class="rbadge">${x===t?"Gewonnen":"Verloren"}${gm?`<span class="gm">· ${t==="A"?gm.a:gm.b}</span>`:""}</span>`:""}</button>`;
+      inner = `${half("A",g.A)}<div class="net"></div>${half("B",g.B)}`;
+    }
+    const fin = r===5 && c===1;
+    return `<div class="court${vert}${x?" done":""}${pu?" powerup":""}${fin?" final":""}" style="grid-area:b${b}">${tag}${pu?`<span class="puflag">Power up match</span>`:""}${fin?`<span class="finalflag">Finale</span>`:""}<div class="turf"><div class="lines">${inner}</div></div></div>`;
+  };
+  const done = levels.filter(c=>e.res(r,c) && e.game(r,c)).length;
+  const steps = [1,2,3,4,5,6].map(x=>`<i class="${x===r?"on":""}"></i>`).join("");
+  $("banner").innerHTML = `<div class="when">
+      <div class="rnd"><div class="pills"><span class="state info">${done===levels.length?"Alle uitslagen binnen":`Tik op het winnende team · ${done} van ${levels.length}`}</span></div><b>Ronde ${r} van 6</b><div class="steps">${steps}</div></div>
+      <div class="time">${TIMES[r]}<span class="dot">.</span></div>
+      <div class="bigphase">${phasePill(r)}</div>
+    </div>
+    ${r<6?`<button type="button" class="nextbtn" id="nextBtn">Naar ${TIMES[r+1]} →</button>`:""}`;
+  const info = `<div class="info bigclock" role="status"><span class="label">Het is nu</span><b class="nowclock">${clock()}</b><span class="warnmsg"></span></div>`;
+  $("plan").innerHTML = [2,3,5,6,1,4,7,8,9].map(court).join("") + info;
+}
+
+/* ---------- Eindstand ---------- */
+// plek 1 = winnaars niveau 1, plek 2 = verliezers niveau 1, plek 3 = winnaars niveau 2, enzovoort.
+// Niveau 1 t/m 8 spelen hun laatste wedstrijd om 16:00, niveau 9 t/m 16 om 16:30.
+function standings(e){
+  const out = [];
+  syncLayout();
+  for(let c=1;c<=LAY.L;c++){
+    const r = c<=LAY.a ? 5 : 6;
+    const w = e.W(r,c), l = e.L(r,c);
+    out.push({pair:w, c, won:true}, {pair:l, c, won:false});
+  }
+  return out.map((x,i)=>({...x, place:i+1}));
+}
+function renderWinners(){
+  const e = eng(), list = standings(e);
+  const known = list.filter(x=>x.pair).length;
+  $("winNote").textContent = list[0].pair ? "Gefeliciteerd!" : "De winnaars zijn bekend zodra de finale op baan 1 om 16:00 is ingevuld.";
+  const names = x => x.pair ? x.pair.map(esc).join("<br>") : `<span class="tbd">Nog niet bekend</span>`;
+  const step = (x,cls)=>`<div class="pod ${cls}"><div class="podnames">${names(x)}</div><div class="block"><b>${x.place}</b><span>${x.place===1?"Kampioen":x.place===2?"Tweede":"Derde"}</span></div></div>`;
+  const w = list[0];
+  $("podium").innerHTML = `<div class="champ"><div class="champnames">${w.pair ? w.pair.map(n=>esc(dn(n,5))+(isGhost(n)?" <small>(power up buddy)</small>":"")).join("<br>") : `<span class="tbd">Nog niet bekend</span>`}</div><div class="champblock"><b>1</b><span>Kampioenen</span></div></div>`;
+  $("ranklist").innerHTML = "";
+}
+
+$("tabs").addEventListener("click", ev=>{ const b=ev.target.closest(".tab"); if(!b) return; state.round=+b.dataset.r; save(); renderBoard(); });
+$("banner").addEventListener("click", ev=>{ if(ev.target.closest("#nextBtn") && state.round<6){ state.round++; save(); renderBoard(); } });
+$("plan").addEventListener("click", ev=>{
+  const b = ev.target.closest(".half[data-t]"); if(!b) return;
+  if(!canWrite()){ toast("Log eerst in als beheerder om uitslagen in te voeren."); return; }
+  openScore(state.round, +b.dataset.c, b.dataset.t);
+});
+
+$("buildBtn").onclick = ()=>{
+  const go = ()=>{ commitTournament(); state.round = 1; state.view = "rondes"; save(); $("buildConfirm").innerHTML=""; renderBoard(); window.scrollTo({top:0}); };
+  if(SYNC && !IS_ADMIN){ toast("Log eerst in als beheerder."); return; }
+  if(state.ranked && Object.values(state.results).some(o=>Object.keys(o).length)){
+    $("buildConfirm").innerHTML = `<div class="confirm">Een nieuwe indeling wist alle ingevulde uitslagen. <button id="cYes" class="primary" type="button">Ja, opnieuw indelen</button><button id="cNo" type="button">Annuleren</button></div>`;
+    $("cYes").onclick = go; $("cNo").onclick = ()=>$("buildConfirm").innerHTML="";
+  } else go();
+};
+/* ---------- Spelers aanpassen ---------- */
+let subOpen = null;
+function whereIn(r, name){
+  const e = eng();
+  for(const c of courtsOf(r)){ const g = e.partial(r,c); if(g.A.includes(name)||g.B.includes(name)) return `baan ${phys(c)}`; }
+  return "speelt niet";
+}
+function renderSubs(){
+  if($("drawer").hidden || !state.ranked) return;
+  const r = state.round, q = $("subSearch").value.trim().toLowerCase();
+  const act = [];
+  for(const [o,v] of Object.entries(state.subs.perm)) act.push(`<li><b>${esc(v.name)}</b> voor ${esc(o)} · vanaf ${TIMES[v.from]}, rest van het toernooi <button type="button" class="small" data-undo="perm" data-o="${esc(o)}">Ongedaan maken</button></li>`);
+  for(const [rr,m] of Object.entries(state.subs.once)) for(const [o,n] of Object.entries(m)) act.push(`<li><b>${esc(n)}</b> voor ${esc(o)} · alleen ${TIMES[rr]} <button type="button" class="small" data-undo="once" data-r="${rr}" data-o="${esc(o)}">Ongedaan maken</button></li>`);
+  $("subActive").innerHTML = act.length ? `<div class="label">Actieve wijzigingen</div><ul class="subact">${act.join("")}</ul>` : "";
+  const opts = [1,2,3,4,5,6].map(x=>`<option value="${x}" ${x===r?"selected":""}>${TIMES[x]}</option>`).join("");
+  $("subList").innerHTML = state.ranked.map((n,i)=>({n,i})).filter(({n})=>!q || n.toLowerCase().includes(q) || dn(n,r).toLowerCase().includes(q)).map(({n,i})=>{
+    const shown = dn(n,r);
+    const row = `<div class="subrow"><span class="rk">${i+1}</span><span class="nm">${esc(shown)}${shown!==n?` <small>voor ${esc(n)}</small>`:""}</span><span class="wh">${TIMES[r]}: ${whereIn(r,n)}</span><button type="button" class="small" data-edit="${esc(n)}">Aanpassen</button></div>`;
+    if(subOpen !== n) return row;
+    return row + `<div class="subform" data-o="${esc(n)}">
+      <label>Nieuwe naam<input name="nn" required value="" placeholder="Naam invaller" autocomplete="off"></label>
+      <label>Vanaf ronde<select name="rr">${opts}</select></label>
+      <fieldset><label class="chk"><input type="radio" name="how" value="once" checked> Eenmalig, alleen deze ronde</label>
+      <label class="chk"><input type="radio" name="how" value="perm"> Rest van het toernooi</label></fieldset>
+      <div class="row"><button type="button" class="primary" data-save="1">Opslaan</button><button type="button" data-cancel="1">Annuleren</button></div><div class="suberr" role="alert"></div></div>`;
+  }).join("") || `<p class="note">Geen speler gevonden.</p>`;
+  const f = $("subList").querySelector(".subform input[name=nn]"); if(f) f.focus();
+}
+$("subsBtn").onclick = ()=>{ $("adminBox").open = false; $("drawer").hidden = false; subOpen = null; $("subSearch").value = ""; renderSubs(); };
+$("drawerClose").onclick = ()=>{ $("drawer").hidden = true; };
+$("drawer").addEventListener("click", ev=>{ if(ev.target === $("drawer")) $("drawer").hidden = true; });
+$("subSearch").addEventListener("input", ()=>{ subOpen = null; renderSubs(); });
+$("subList").addEventListener("click", ev=>{
+  const ed = ev.target.closest("[data-edit]"); if(ed){ subOpen = subOpen===ed.dataset.edit ? null : ed.dataset.edit; renderSubs(); return; }
+  if(ev.target.closest("[data-cancel]")){ subOpen = null; renderSubs(); return; }
+  const sv = ev.target.closest("[data-save]"); if(sv) saveSub(sv.closest(".subform"));
+});
+// Enter in het naamveld slaat ook op
+$("subList").addEventListener("keydown", ev=>{
+  if(ev.key === "Enter" && ev.target.matches(".subform input[name=nn]")){ ev.preventDefault(); saveSub(ev.target.closest(".subform")); }
+});
+// Geen <form> submit: in de ingesloten weergave worden formulieren geblokkeerd.
+function saveSub(f){
+  const o = f.dataset.o;
+  const nn = f.querySelector("input[name=nn]").value.trim();
+  const rr = +f.querySelector("select[name=rr]").value;
+  const how = (f.querySelector("input[name=how]:checked") || {}).value || "once";
+  if(!nn){ f.querySelector(".suberr").textContent = "Vul de naam van de invaller in."; f.querySelector("input[name=nn]").focus(); return; }
+  if(how === "perm"){ state.subs.perm[o] = {name: nn, from: rr}; for(const k in state.subs.once) if(+k>=rr) delete state.subs.once[k][o]; }
+  else { (state.subs.once[rr] = state.subs.once[rr] || {})[o] = nn; }
+  subOpen = null; commitSubs(); renderBoard(); renderSubs();
+}
+$("subActive").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-undo]"); if(!b) return;
+  if(b.dataset.undo === "perm") delete state.subs.perm[b.dataset.o];
+  else { delete state.subs.once[b.dataset.r][b.dataset.o]; }
+  commitSubs(); renderBoard(); renderSubs();
+});
+
+$("resetBtn").onclick = ()=>{
+  $("adminBox").open = false;
+  $("confirmBox").innerHTML = `<div class="confirm">Alle uitslagen wissen? De eerste indeling blijft staan. <button id="rYes" class="primary" type="button">Ja, wissen</button><button id="rNo" type="button">Annuleren</button></div>`;
+  $("rYes").onclick = ()=>{ commitReset(); state.round=1; save(); $("confirmBox").innerHTML=""; renderBoard(); };
+  $("rNo").onclick = ()=>$("confirmBox").innerHTML="";
+};
+
+/* ===================================================================
+   Uitbreidingen: games, statistieken, sync, login, QR en live weergave
+   =================================================================== */
+function gamesOf(r,c){ return (state.games[r] && state.games[r][c]) || null; }
+function canWrite(){ return MODE === "admin" && (!SYNC || IS_ADMIN); }
+function setTitle(){
+  document.title = state.tname || "Kerstpadel";
+  document.querySelectorAll(".tnameText").forEach(el=>el.textContent = state.tname || "Kerstpadel");
+}
+let toastT = null;
+function toast(msg, ok){ const t=$("toast"); t.textContent = msg; t.className = "toast" + (ok?" ok":""); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>t.hidden = true, ok ? 2500 : 6000); }
+function syncErr(e){
+  console.error(e);
+  const code = e && e.code || "";
+  if(code.includes("permission")) toast("Opslaan geweigerd: je bent niet ingelogd als beheerder.");
+  else toast("Opslaan lukt nu niet. De uitslag staat klaar en wordt verstuurd zodra er weer verbinding is.");
+}
+function setSyncState(s){
+  const map = {local:["","Lokaal (geen Firebase)"], wait:["","Verbinden"], ok:["ok","Live verbonden"], off:["off","Geen verbinding"]};
+  const [cls, txt] = map[s] || map.local;
+  const b = $("syncbar"); if(b){ b.className = "syncbar " + cls; b.lastElementChild.textContent = txt; }
+  const l = $("lStatus"); if(l){ l.className = "lstatus " + cls; l.textContent = s==="ok" ? "Live" : s==="off" ? "Offline" : s==="local" ? "Lokaal" : "Laden"; }
+}
+
+/* ---------- schrijven (lokaal of naar Firebase) ---------- */
+function commitResult(r,c,w,a,b){
+  (state.results[r] = state.results[r] || {})[c] = w;
+  (state.games[r] = state.games[r] || {})[c] = {a, b};
+  save(); renderAll();
+  if(SYNC && state.tid) SYNC.setResult(state.tid, r, c, {w, a, b}).catch(syncErr);
+}
+function removeResult(r,c){
+  if(state.results[r]) delete state.results[r][c];
+  if(state.games[r]) delete state.games[r][c];
+  save(); renderAll();
+  if(SYNC && state.tid) SYNC.deleteResult(state.tid, r, c).catch(syncErr);
+}
+function commitSubs(){ save(); if(SYNC && state.tid) SYNC.updateTournament(state.tid, {subs: state.subs}).catch(syncErr); }
+function commitBuddies(r){ save(); if(SYNC && state.tid) SYNC.setBuddies(state.tid, r, state.buddies[r] || {}).catch(syncErr); }
+function commitReset(){
+  state.results = {}; state.games = {}; state.buddies = {};
+  save(); renderAll();
+  if(SYNC && state.tid) SYNC.clearResults(state.tid).catch(syncErr);
+}
+function commitTournament(){
+  state.ranked = rankedList(); state.results = {}; state.games = {}; state.subs = {perm:{}, once:{}}; state.buddies = {};
+  state.tname = ($("tname").value || "").trim() || "Kerstpadel";
+  setTitle();
+  if(SYNC){
+    const data = { naam: state.tname, players: state.players.map(p=>({name: String(p.name).trim(), rating: String(p.rating ?? "")})).filter(p=>p.name),
+                   ranked: state.ranked, higherBetter: !!state.higherBetter, subs: state.subs, buddies: {} };
+    SYNC.createTournament(data).then(tid=>{ state.tid = tid; save(); toast("Indeling staat live op alle schermen.", true); }).catch(syncErr);
+  }
+}
+$("tname").addEventListener("input", e=>{ state.tname = e.target.value.trim() || "Kerstpadel"; setTitle(); save();
+  clearTimeout(window._tn); window._tn = setTimeout(()=>{ if(SYNC && state.tid && IS_ADMIN) SYNC.updateTournament(state.tid, {naam: state.tname}).catch(syncErr); }, 800); });
+
+/* ---------- gegevens van Firebase verwerken ---------- */
+function applyRemote(d){
+  if(!d.tid){ if(MODE === "live"){ state.ranked = null; state.tid = null; } renderAll(); return; }
+  const t = d.t; if(!t) return;
+  const changed = state.tid !== d.tid;
+  state.tid = d.tid;
+  state.tname = t.naam || state.tname;
+  state.ranked = Array.isArray(t.ranked) ? t.ranked : null;
+  state.subs = t.subs || {}; state.subs.perm = state.subs.perm || {}; state.subs.once = state.subs.once || {};
+  state.buddies = t.buddies || {};
+  const res = {}, gm = {};
+  for(const u of Object.values(d.uitslagen || {})){
+    (res[u.r] = res[u.r] || {})[u.c] = u.w;
+    (gm[u.r] = gm[u.r] || {})[u.c] = {a: u.a, b: u.b};
+  }
+  state.results = res; state.games = gm;
+  if(MODE === "admin" && changed && Array.isArray(t.players)){
+    state.players = t.players; state.higherBetter = !!t.higherBetter; state.demo = false;
+    $("higherBetter").checked = state.higherBetter; $("tname").value = state.tname;
+  }
+  setTitle(); save(); renderAll();
+}
+function renderAll(){
+  if(MODE === "admin"){ renderPlayers(); renderBoard(); if(!$("drawer").hidden) renderSubs(); }
+  else renderLive();
+}
+
+/* ---------- uitslag met games invoeren ---------- */
+let sd = null;
+// De winnaar volgt uit de ingevulde games: wie de meeste games heeft, wint.
+function openScore(r, c, clicked){
+  const e = eng(), g = e.game(r,c); if(!g) return;
+  const pg = gamesOf(r,c);
+  sd = {r, c};
+  $("sdTitle").textContent = `Baan ${phys(c)} · ${TIMES[r]}`;
+  $("sdANames").innerHTML = g.A.map(n=>esc(dn(n,r))).join(" &amp; ");
+  $("sdBNames").innerHTML = g.B.map(n=>esc(dn(n,r))).join(" &amp; ");
+  $("sdIA").value = pg ? pg.a : ""; $("sdIB").value = pg ? pg.b : "";
+  $("sdErr").textContent = "";
+  $("sdDel").hidden = !e.res(r,c);
+  updateSides();
+  $("scoreDlg").hidden = false;
+  setTimeout(()=>(clicked === "B" ? $("sdIB") : $("sdIA")).focus(), 30);
+}
+function updateSides(){
+  const a = $("sdIA").value.trim(), b = $("sdIB").value.trim();
+  const na = Number(a), nb = Number(b), both = a !== "" && b !== "";
+  const st = t => !both || na === nb ? "" : ((t==="A") === (na > nb) ? "win" : "lose");
+  for(const t of ["A","B"]){
+    const s = st(t);
+    $("sd"+t).className = "sdteam" + (s ? " "+s : "");
+    $("sd"+t+"lab").textContent = s === "win" ? "Winnaars" : s === "lose" ? "Verliezers" : "Team " + t;
+  }
+}
+function closeScore(){ $("scoreDlg").hidden = true; sd = null; }
+function saveScore(){
+  const av = $("sdIA").value.trim(), bv = $("sdIB").value.trim();
+  const a = Number(av), b = Number(bv);
+  if(av === "" || bv === "" || !Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a > 99 || b > 99){
+    $("sdErr").textContent = "Vul voor beide teams het aantal games in (een heel getal)."; return; }
+  if(a === b){ $("sdErr").textContent = "Gelijke stand kan niet. Bij gelijke stand telt het beslissende punt als winnende game, dus één team heeft er één meer."; return; }
+  const {r, c} = sd; closeScore();
+  commitResult(r, c, a > b ? "A" : "B", a, b);
+}
+$("sdSave").onclick = saveScore;
+$("sdCancel").onclick = closeScore;
+$("sdDel").onclick = ()=>{ const {r, c} = sd; closeScore(); removeResult(r, c); };
+$("sdIA").addEventListener("input", updateSides);
+$("sdIB").addEventListener("input", updateSides);
+$("scoreDlg").addEventListener("click", ev=>{
+  if(ev.target === $("scoreDlg")) return closeScore();
+  const st = ev.target.closest("[data-step]"); if(!st) return;
+  const inp = st.dataset.step === "a" ? $("sdIA") : $("sdIB");
+  inp.value = Math.max(0, Math.min(99, (Number(inp.value) || 0) + Number(st.dataset.d)));
+  updateSides();
+});
+$("scoreDlg").addEventListener("keydown", ev=>{
+  if(ev.key === "Escape") closeScore();
+  if(ev.key === "Enter"){ ev.preventDefault(); if(ev.target === $("sdIA")) $("sdIB").focus(); else saveScore(); }
+});
+
+/* ---------- statistieken ---------- */
+// Per speler: gespeelde wedstrijden, gewonnen en verloren games. POWER UP buddy-wedstrijden tellen niet mee voor de buddy.
+// Invallers krijgen hun eigen regel, op de naam waaronder ze speelden.
+function statsList(){
+  if(!state.ranked) return [];
+  const e = eng(), m = new Map();
+  const add = (n) => { if(!m.has(n)) m.set(n, {name: n, played: 0, won: 0, lost: 0, wins: 0}); return m.get(n); };
+  state.ranked.forEach(n=>add(n));
+  for(let r=1; r<=6; r++) for(const c of courtsOf(r)){
+    const g = e.game(r,c), x = e.res(r,c); if(!g || !x) continue;
+    const gm = gamesOf(r,c);
+    for(const t of ["A","B"]) for(const n of g[t]){
+      if(isGhost(n)) continue;
+      const s = add(dn(n, r));
+      s.played++; if(x === t) s.wins++;
+      if(gm){ s.won += t==="A" ? gm.a : gm.b; s.lost += t==="A" ? gm.b : gm.a; }
+    }
+  }
+  return [...m.values()].filter(s=>s.played>0 || state.ranked.includes(s.name))
+    .sort((a,b)=> b.won-a.won || (b.won-b.lost)-(a.won-a.lost) || a.name.localeCompare(b.name, "nl", {sensitivity:"base"}));
+}
+const saldo = s => { const v = s.won - s.lost; return v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"; };
+function renderStats(){
+  const list = statsList();
+  const done = list.reduce((t,s)=>t+s.played,0);
+  $("statNote").textContent = done ? "Meeste gewonnen games bovenaan. Bij gelijk telt het saldo." : "Nog geen uitslagen ingevoerd.";
+  $("statRows").innerHTML = list.map((s,i)=>`<tr><td class="pos">${i+1}</td><td>${esc(s.name)}</td><td class="n">${s.played}</td><td class="n">${s.won}</td><td class="n">${s.lost}</td><td class="n ${s.won>s.lost?"plus":s.won<s.lost?"min":""}">${saldo(s)}</td></tr>`).join("");
+}
+$("statsBtn").onclick = ()=>{ $("adminBox").open = false; state.view = "stats"; save(); applyView(); };
+$("statsBack").onclick = ()=>{ state.view = "rondes"; save(); renderBoard(); };
+
+/* ---------- login ---------- */
+function showLogin(show, user){
+  $("loginBox").hidden = !show;
+  $("lgOut").hidden = !user;
+  if(show && user) $("lgErr").textContent = "Dit account heeft geen beheerrechten. Vraag de organisator om je toe te voegen, of log in met een ander account.";
+}
+async function doLogin(){
+  const em = $("lgEmail").value.trim(), pw = $("lgPw").value;
+  if(!em || !pw){ $("lgErr").textContent = "Vul je e-mailadres en wachtwoord in."; return; }
+  $("lgErr").textContent = ""; $("lgBtn").disabled = true;
+  try{ await SYNC.login(em, pw); $("lgPw").value = ""; }
+  catch(e){ const c = e.code || ""; $("lgErr").textContent = c.includes("invalid") || c.includes("wrong") || c.includes("not-found") ? "E-mailadres of wachtwoord klopt niet." : c.includes("too-many") ? "Te vaak geprobeerd. Wacht even en probeer opnieuw." : "Inloggen lukt niet: " + (e.message || c); }
+  $("lgBtn").disabled = false;
+}
+$("lgBtn").onclick = doLogin;
+$("lgPw").addEventListener("keydown", e=>{ if(e.key === "Enter") doLogin(); });
+$("lgEmail").addEventListener("keydown", e=>{ if(e.key === "Enter") $("lgPw").focus(); });
+$("lgOut").onclick = ()=>SYNC && SYNC.logout();
+$("logoutBtn").onclick = ()=>{ $("adminBox").open = false; SYNC && SYNC.logout(); };
+
+/* ---------- QR-code ---------- */
+function liveUrl(){
+  const cfg = window.SYNC_CONFIG && window.SYNC_CONFIG.PUBLIEKE_URL;
+  if(cfg) return cfg;
+  const u = new URL(location.href); u.search = ""; u.hash = "";
+  u.pathname = u.pathname.replace(/beheer\/?(index\.html)?$/, "").replace(/index\.html$/, "");
+  return u.toString();
+}
+function showQr(){
+  $("adminBox").open = false;
+  const url = liveUrl(), box = $("qrCode");
+  box.innerHTML = "";
+  if(window.QRCode) new QRCode(box, {text: url, width: 600, height: 600, colorDark: "#141a07", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
+  else box.textContent = "QR-code kan niet laden (geen internet).";
+  $("qrUrl").textContent = url.replace(/^https?:\/\//, "");
+  $("qrOverlay").hidden = false;
+}
+$("qrBtn").onclick = showQr; $("qrBtn2").onclick = showQr;
+$("qrClose").onclick = ()=>$("qrOverlay").hidden = true;
+$("qrOverlay").addEventListener("click", ev=>{ if(ev.target === $("qrOverlay")) $("qrOverlay").hidden = true; });
+document.addEventListener("keydown", ev=>{ if(ev.key === "Escape") $("qrOverlay").hidden = true; });
+
+/* ===================================================================
+   Live weergave voor telefoons: alleen lezen
+   =================================================================== */
+const LKEY = "padel-live-ui";
+let lui = {view: "games", round: 0, q: ""};
+try{ Object.assign(lui, JSON.parse(localStorage.getItem(LKEY)) || {}); }catch(e){}
+const lsave = ()=>{ try{ localStorage.setItem(LKEY, JSON.stringify(lui)); }catch(e){} };
+function autoRound(e){
+  const cur = currentRound(); if(cur) return cur;
+  for(let r=1; r<=6; r++){ if(courtsOf(r).some(c=>!(e.game(r,c) && e.res(r,c)))) return r; }
+  return 6;
+}
+function shownName(n, r){ return n ? dn(n, r) : null; }
+function myMatch(q, n, r){ return q && n && dn(n, r).toLowerCase() === q.toLowerCase(); }
+function renderLive(){
+  setTitle();
+  if(!state.ranked){
+    $("lCourts").innerHTML = ""; $("lRounds").innerHTML = ""; $("lRoundHead").innerHTML = ""; $("lMe").innerHTML = "";
+    $("lStand").innerHTML = "";
+    $("lCourts").innerHTML = `<div class="lempty">Er is nog geen toernooi gestart. Zodra de indeling klaar is, verschijnt hij hier vanzelf.</div>`;
+    return;
+  }
+  const e = eng();
+  // namenlijst voor zoeken
+  const all = new Set(); state.ranked.forEach(n=>all.add(n));
+  for(let r=1; r<=6; r++) for(const c of courtsOf(r)){ const g=e.partial(r,c); [...g.A,...g.B].forEach(n=>{ if(n) all.add(dn(n,r)); }); }
+  all.delete("POWER UP buddy");
+  $("lNames").innerHTML = [...all].sort((a,b)=>a.localeCompare(b,"nl")).map(n=>`<option value="${esc(n)}">`).join("");
+  if($("lSearch").value !== lui.q && document.activeElement !== $("lSearch")) $("lSearch").value = lui.q;
+  renderMe(e);
+  document.querySelectorAll(".lseg button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.lv === lui.view)));
+  $("lGames").hidden = lui.view !== "games"; $("lStand").hidden = lui.view !== "stand";
+  const r = lui.round || autoRound(e);
+  $("lRounds").innerHTML = [1,2,3,4,5,6].map(x=>{
+    const cs = courtsOf(x), done = cs.filter(c=>e.game(x,c) && e.res(x,c)).length;
+    const cur = currentRound() === x ? "nu bezig" : done===cs.length ? "klaar" : `${done} van ${cs.length}`;
+    return `<button type="button" role="tab" data-lr="${x}" aria-selected="${x===r}"><b>${TIMES[x]}</b><span>${cur}</span></button>`;
+  }).join("");
+  const ph = (()=>{ const cur=currentRound(), nxt=nextRound();
+    if(r===cur) return `<span class="state now">Huidige ronde</span>`; if(r===nxt) return `<span class="state next">Volgende ronde</span>`;
+    if(nowSec()>=startSec(r)+1800) return `<span class="state past">Gespeeld</span>`; return `<span class="state later">Later</span>`; })();
+  $("lRoundHead").innerHTML = `<h2>${TIMES[r]}<span class="dot">.</span></h2><span class="note">Ronde ${r} van 6</span>${ph}`;
+  const q = lui.q.trim();
+  const levels = courtsOf(r);
+  const items = levels.map(c=>({c, b: phys(c)})).sort((x,y)=>x.b-y.b);
+  const nameHtml = (n, from) => {
+    if(!n){ const [xx,cc,t] = from; return `<span class="pend">${t==="W"?"Winnaar":"Verliezer"} baan ${phys(cc)} (${TIMES[xx]})</span>`; }
+    const s = dn(n, r);
+    if(isGhost(n)) return `<span class="bud">${esc(s)} <small>power up buddy</small></span>`;
+    return `<span class="${myMatch(q,n,r)?"me":""}">${esc(s)}${s!==n?" <small>invaller</small>":""}</span>`;
+  };
+  let html = items.map(({c, b})=>{
+    const g = e.game(r,c), pg = e.partial(r,c), sr = e.src(r,c) || [null,null];
+    const x = g ? e.res(r,c) : null, gm = x ? gamesOf(r,c) : null;
+    const pu = [...pg.A,...pg.B].some(isGhost), fin = r===5 && c===1;
+    const team = (t) => { const ps = (g||pg)[t];
+      const cls = x ? (x===t ? "win" : "lose") : "";
+      const sc = gm ? (t==="A" ? gm.a : gm.b) : (x ? (x===t ? "W" : "V") : "");
+      return `<div class="lteam ${cls}"><div class="nm">${nameHtml(ps[0], sr[0])}${nameHtml(ps[1], sr[1])}</div><div class="sc">${sc}</div></div>`; };
+    return `<article class="lcourt${fin?" final":""}${pu?" powerup":""}"><header><b>Baan ${b}</b>${fin?`<span class="fl fin">Finale</span>`:""}${pu?`<span class="fl">Power up match</span>`:""}<span class="lv">niveau ${c}</span></header>${team("A")}<div class="lvs">tegen</div>${team("B")}</article>`;
+  }).join("");
+  const used = new Set(items.map(i=>i.b));
+  [1,2,3,4,5,6,7,9].filter(b=>!used.has(b)).forEach(b=>{ html += `<article class="lcourt"><header><b>Baan ${b}</b></header><div class="lfree"><b>Baan vrij</b>Vrijspelen voor wie zin heeft</div></article>`; });
+  $("lCourts").innerHTML = html;
+  // stand
+  const st = standings(e), champ = st[0] && st[0].pair;
+  const list = statsList();
+  $("lStand").innerHTML = (champ ? `<div class="lchamp"><span>Winnaars ${esc(state.tname)}</span><b>${champ.map(n=>esc(dn(n,5))).join(" &amp; ")}</b></div>` : "")
+    + `<div class="lstand"><table><thead><tr><th>#</th><th>Speler</th><th class="n">Wed.</th><th class="n">Games</th><th class="n">Saldo</th></tr></thead><tbody>`
+    + list.map((s,i)=>`<tr class="${q && s.name.toLowerCase()===q.toLowerCase()?"me":""}"><td class="pos">${i+1}</td><td>${esc(s.name)}</td><td class="n">${s.played}</td><td class="n">${s.won}–${s.lost}</td><td class="n">${saldo(s)}</td></tr>`).join("")
+    + `</tbody></table></div><p class="lfoot">Meeste gewonnen games bovenaan. POWER UP buddy-wedstrijden tellen niet mee.</p>`;
+}
+function renderMe(e){
+  const q = lui.q.trim(), box = $("lMe");
+  if(!q){ box.innerHTML = ""; return; }
+  const rows = [];
+  for(let r=1; r<=6; r++) for(const c of courtsOf(r)){
+    const g = e.partial(r,c), full = e.game(r,c);
+    for(const t of ["A","B"]){
+      const i = g[t].findIndex(n=>n && dn(n,r).toLowerCase() === q.toLowerCase()); if(i<0) continue;
+      const mate = g[t][1-i], opp = g[t==="A"?"B":"A"];
+      const nm = n => n ? esc(dn(n,r)) : "nog niet bekend";
+      const x = full ? e.res(r,c) : null, gm = x ? gamesOf(r,c) : null;
+      const res = x ? `<span class="res ${x===t?"win":"lose"}">${x===t?"Gewonnen":"Verloren"}${gm?` ${t==="A"?gm.a:gm.b}–${t==="A"?gm.b:gm.a}`:""}</span>` : `<span class="res open">Nog te spelen</span>`;
+      rows.push({r, html: `<div class="lmeitem"><div class="tm">${TIMES[r]}<small>Baan ${phys(c)}</small></div><div class="det">Met <b>${nm(mate)}</b>${isGhost(mate)?" (power up buddy)":""}<br>Tegen ${nm(opp[0])} en ${nm(opp[1])}<br>${res}</div></div>`});
+    }
+  }
+  const found = rows.length;
+  const realName = state.ranked.some(n=>n.toLowerCase()===q.toLowerCase());
+  box.innerHTML = found || realName ? `<div class="lme"><h2>${esc(q)}<span class="dot">.</span></h2>${rows.map(x=>x.html).join("")}${found<3 && realName ? `<p class="note">Je volgende baan verschijnt hier zodra de uitslag van je vorige wedstrijd bekend is.</p>` : ""}</div>`
+    : `<div class="lempty">Geen speler gevonden met deze naam. Kies je naam uit de lijst.</div>`;
+}
+$("lSearch").addEventListener("input", e=>{ lui.q = e.target.value; lsave(); renderLive(); });
+document.querySelector(".lseg").addEventListener("click", ev=>{ const b=ev.target.closest("[data-lv]"); if(!b) return; lui.view = b.dataset.lv; lsave(); renderLive(); });
+$("lRounds").addEventListener("click", ev=>{ const b=ev.target.closest("[data-lr]"); if(!b) return; lui.round = +b.dataset.lr; lsave(); renderLive(); });
+
+/* ---------- Start ---------- */
+function nowDate(){ return window.__testNow ? new Date(window.__testNow) : new Date(); }
+function clock(){ const d=nowDate(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+// tijd in seconden sinds middernacht, en starttijd van elke ronde
+const nowSec = ()=>{ const d=nowDate(); return d.getHours()*3600+d.getMinutes()*60+d.getSeconds(); };
+const startSec = r => (14*60 + (r-1)*30) * 60;
+function currentRound(){ const t=nowSec(); for(let r=1;r<=6;r++) if(t>=startSec(r) && t<startSec(r)+1800) return r; return 0; }
+function nextRound(){ const t=nowSec(); for(let r=1;r<=6;r++) if(startSec(r)>t) return r; return 0; }
+function phasePill(r){
+  const cur=currentRound(), nxt=nextRound();
+  if(r===cur) return `<span class="state phase now">Huidige ronde</span>`;
+  if(r===nxt) return `<span class="state phase next">Volgende ronde</span>`;
+  if(nowSec()>=startSec(r)+1800) return `<span class="state phase past">Gespeeld</span>`;
+  return `<span class="state phase later">Later</span>`;
+}
+let lastKey="";
+function tick(){
+  document.querySelectorAll(".nowclock").forEach(el=>el.textContent=clock());
+  const nxt=nextRound(), left = nxt ? startSec(nxt)-nowSec() : 999999;
+  const warn = left>0 && left<=60;
+  // waarschuwing alleen bij de klok, de banen blijven gewoon zichtbaar en aanklikbaar
+  document.querySelectorAll(".bigclock").forEach(el=>{
+    el.classList.toggle("warn", warn);
+    el.querySelector(".label").textContent = warn ? "Volgende ronde over 1 minuut" : "Het is nu";
+    el.querySelector(".warnmsg").textContent = warn ? `Ronde ${nxt} start om ${TIMES[nxt]} · nog ${left} sec` : "";
+  });
+  const key = currentRound()+"-"+nxt;
+  if(key!==lastKey){ lastKey=key; if(state.ranked) renderAll(); }
+}
+setInterval(tick, 1000);
+// ander venster (bijvoorbeeld de TV) bijwerken als hier iets verandert
+window.addEventListener("storage", ev=>{ if(ev.key!==KEY || SYNC) return; const v=state.view, r=state.round; load(); state.view=v; if(MODE==="live") state.round=r; renderAll(); });
+$("fsBtn").onclick = ()=>{ const el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); };
+document.addEventListener("fullscreenchange", ()=>document.documentElement.classList.toggle("fs", !!document.fullscreenElement));
+
+load();
+if(state.view==="tv") state.view="rondes";
+if(MODE === "admin" && !state.players.length){ state.players = demoPlayers(); state.demo = true; state.ranked = rankedList(); save(); }
+$("higherBetter").checked = state.higherBetter;
+$("tname").value = state.tname;
+setTitle();
+// Wacht op de Firebase-koppeling (of lokale modus). Na 6 seconden zonder antwoord: lokaal verder.
+let booted = false;
+function boot(){
+  if(booted) return; booted = true;
+  SYNC = window.Sync || null;
+  setSyncState(SYNC ? "wait" : "local");
+  if(SYNC){
+    SYNC.onStatus(s=>setSyncState(s));
+    SYNC.listen(applyRemote, err=>{ setSyncState("off"); console.error(err); });
+    if(MODE === "admin"){
+      SYNC.onAuth((user, admin)=>{ IS_ADMIN = admin; showLogin(!admin, user); $("logoutBtn").hidden = !user; renderAll(); });
+    }
+  } else if(MODE === "admin"){ IS_ADMIN = true; }
+  renderAll();
+}
+window.addEventListener("sync-ready", boot);
+if(window.Sync !== undefined) boot();
+setTimeout(boot, 6000);
+renderAll();
+</script>
+
+<script type="module">
+// Firebase-koppeling. De instellingen staan in firebase-config.js. Staat daar nog niets in,
+// dan draait de app in lokale modus (zoals voorheen, alleen in deze browser).
+const V = "10.12.2";
+let cfg = null;
+try { cfg = await import("./firebase-config.js"); } catch (e) { console.warn("Geen firebase-config.js gevonden, lokale modus.", e); }
+const conf = cfg && cfg.firebaseConfig;
+window.SYNC_CONFIG = { PUBLIEKE_URL: (cfg && cfg.PUBLIEKE_URL) || "" };
+if (!conf || !conf.apiKey || String(conf.apiKey).startsWith("VUL")) {
+  window.Sync = null; window.dispatchEvent(new Event("sync-ready"));
+} else {
+  try {
+    const [{ initializeApp }, fs, au] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
+    ]);
+    const app = initializeApp(conf);
+    const admin = new URLSearchParams(location.search).has("beheer");
+    // Beheer bewaart een kopie op de laptop, zodat invoer doorgaat als de wifi even wegvalt.
+    const db = fs.initializeFirestore(app, { localCache: admin ? fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) : fs.memoryLocalCache() });
+    const auth = au.getAuth(app);
+    if (new URLSearchParams(location.search).has("emu") && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+      fs.connectFirestoreEmulator(db, "127.0.0.1", 8080);
+      au.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    }
+    let statusCb = () => {};
+    const status = (s) => statusCb(s);
+    window.addEventListener("online", () => status("ok"));
+    window.addEventListener("offline", () => status("off"));
+    const uid = () => auth.currentUser && auth.currentUser.uid;
+    window.Sync = {
+      onStatus(cb) { statusCb = cb; },
+      // Luistert live naar het actieve toernooi en alle uitslagen.
+      listen(cb, onErr) {
+        let cur, unT, unU, t = null, u = {};
+        const emit = () => cb({ tid: cur, t, uitslagen: u });
+        fs.onSnapshot(fs.doc(db, "app", "instellingen"), { includeMetadataChanges: true }, (s) => {
+          status(s.metadata.fromCache && !navigator.onLine ? "off" : "ok");
+          const tid = s.exists() ? s.data().actief || null : null;
+          if (tid === cur) return;
+          cur = tid; unT && unT(); unU && unU(); t = null; u = {};
+          if (!tid) { emit(); return; }
+          unT = fs.onSnapshot(fs.doc(db, "toernooien", tid), (d) => { t = d.data() || null; emit(); }, onErr);
+          unU = fs.onSnapshot(fs.collection(db, "toernooien", tid, "uitslagen"), (q) => { u = {}; q.forEach((x) => (u[x.id] = x.data())); emit(); }, onErr);
+        }, (e) => { status("off"); onErr && onErr(e); });
+      },
+      onAuth(cb) {
+        au.onAuthStateChanged(auth, async (user) => {
+          if (!user) return cb(null, false);
+          let ok = false;
+          try { ok = (await fs.getDoc(fs.doc(db, "beheerders", user.uid))).exists(); } catch (e) { ok = false; }
+          cb(user, ok);
+        });
+      },
+      login: (email, pw) => au.signInWithEmailAndPassword(auth, email, pw),
+      logout: () => au.signOut(auth),
+      // Elke uitslag is een eigen document: twee mensen die tegelijk invoeren overschrijven elkaar niet.
+      setResult: (tid, r, c, v) => fs.setDoc(fs.doc(db, "toernooien", tid, "uitslagen", `${r}_${c}`), { r, c, w: v.w, a: v.a, b: v.b, door: uid(), tijd: fs.serverTimestamp() }),
+      deleteResult: (tid, r, c) => fs.deleteDoc(fs.doc(db, "toernooien", tid, "uitslagen", `${r}_${c}`)),
+      updateTournament: (tid, fields) => fs.updateDoc(fs.doc(db, "toernooien", tid), fields),
+      setBuddies: (tid, r, map) => fs.updateDoc(fs.doc(db, "toernooien", tid), new fs.FieldPath("buddies", String(r)), map),
+      async clearResults(tid) {
+        const q = await fs.getDocs(fs.collection(db, "toernooien", tid, "uitslagen"));
+        const b = fs.writeBatch(db);
+        q.forEach((d) => b.delete(d.ref));
+        b.update(fs.doc(db, "toernooien", tid), { buddies: {} });
+        await b.commit();
+      },
+      // Een nieuwe indeling wordt een nieuw toernooi. Oude toernooien blijven bewaard als archief.
+      async createTournament(data) {
+        const tid = "t" + new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
+        const b = fs.writeBatch(db);
+        b.set(fs.doc(db, "toernooien", tid), { ...data, aangemaakt: fs.serverTimestamp(), door: uid() });
+        b.set(fs.doc(db, "app", "instellingen"), { actief: tid });
+        await b.commit();
+        return tid;
+      },
+    };
+  } catch (e) {
+    console.error("Firebase laden mislukt, lokale modus.", e);
+    window.Sync = null;
+  }
+  window.dispatchEvent(new Event("sync-ready"));
+}
+</script>
+
+</body>
+</html>
