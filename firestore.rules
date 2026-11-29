@@ -25,6 +25,15 @@ service cloud.firestore {
         && request.resource.data.actief.size() < 40;
     }
 
+    // Het reglement: iedereen mag lezen, alleen een beheerder mag het aanpassen.
+    match /app/reglement {
+      allow read: if true;
+      allow write: if isBeheerder()
+        && request.resource.data.keys().hasOnly(['tekst'])
+        && request.resource.data.tekst is string
+        && request.resource.data.tekst.size() <= 20000;
+    }
+
     // Een toernooi: naam, spelerslijst, indeling, invallers en POWER UP buddies.
     match /toernooien/{toernooiId} {
       allow read: if true;
@@ -32,12 +41,28 @@ service cloud.firestore {
       allow delete: if false;
 
       // Uitslagen: elk een eigen document, zodat gelijktijdige invoer elkaar niet overschrijft.
+      // Tellers voor de betaallinks (c0 t/m c4). Iedereen mag precies 1 teller met 1 verhogen, verder niets.
+      // Alleen een beheerder mag ze aanmaken of op nul zetten (bij het opslaan van nieuwe links).
+      match /teller/betaal {
+        allow read: if true;
+        allow create, delete: if isBeheerder();
+        allow update: if isBeheerder() || (
+          request.resource.data.keys().hasOnly(['c0', 'c1', 'c2', 'c3', 'c4'])
+          && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+          && stap('c0') && stap('c1') && stap('c2') && stap('c3') && stap('c4'));
+      }
+
       match /uitslagen/{uitslagId} {
         allow read: if true;
         allow create, update: if isBeheerder()
           && uitslagId == string(request.resource.data.r) + '_' + string(request.resource.data.c)
           && geldigeUitslag(request.resource.data);
         allow delete: if isBeheerder();
+        // Spelers geven via de telefoon een uitslag door. Alleen een NIEUWE uitslag (create) bij het actieve
+        // toernooi. Een bestaande uitslag veranderen of wissen kan alleen een beheerder.
+        allow create: if uitslagId == string(request.resource.data.r) + '_' + string(request.resource.data.c)
+          && get(/databases/$(database)/documents/app/instellingen).data.actief == toernooiId
+          && geldigeTelefoonUitslag(request.resource.data);
       }
     }
 
@@ -47,25 +72,50 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // een teller blijft gelijk of gaat precies 1 omhoog
+    function stap(k) {
+      return request.resource.data.get(k, 0) == resource.data.get(k, 0)
+        || request.resource.data.get(k, 0) == resource.data.get(k, 0) + 1;
+    }
+
     function geldigToernooi(d) {
-      return d.keys().hasOnly(['naam', 'players', 'ranked', 'higherBetter', 'subs', 'buddies', 'aangemaakt', 'door'])
+      return d.keys().hasOnly(['naam', 'players', 'ranked', 'higherBetter', 'subs', 'buddies', 'betalingen', 'betaallinks', 'juniorlink', 'loting', 'geslacht', 'aangemaakt', 'door'])
         && d.naam is string && d.naam.size() <= 80
         && d.ranked is list && d.ranked.size() >= 16 && d.ranked.size() <= 64
         && d.players is list && d.players.size() <= 200
         && d.higherBetter is bool
         && d.subs is map
-        && d.buddies is map;
+        && d.buddies is map
+        && (!('betalingen' in d) || d.betalingen is map)
+        && (!('geslacht' in d) || d.geslacht is map)
+        && (!('loting' in d) || d.loting == null || d.loting is map)
+        && (!('betaallinks' in d) || (d.betaallinks is list && d.betaallinks.size() <= 5))
+        && (!('juniorlink' in d) || (d.juniorlink is string && d.juniorlink.size() <= 500));
     }
 
-    function geldigeUitslag(d) {
-      return d.keys().hasOnly(['r', 'c', 'w', 'a', 'b', 'door', 'tijd'])
+    function geldigeTelefoonUitslag(d) {
+      return d.keys().hasOnly(['r', 'c', 'w', 'a', 'b', 'door', 'naam', 'tijd'])
         && d.r is int && d.r >= 1 && d.r <= 6
         && d.c is int && d.c >= 1 && d.c <= 16
         && d.w in ['A', 'B']
         && d.a is int && d.b is int
         && d.a >= 0 && d.a <= 99 && d.b >= 0 && d.b <= 99
-        // de winnaar heeft altijd meer games
         && ((d.w == 'A' && d.a > d.b) || (d.w == 'B' && d.b > d.a))
+        && d.door == 'telefoon'
+        && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 80
+        && d.tijd == request.time;
+    }
+
+    function geldigeUitslag(d) {
+      return d.keys().hasOnly(['r', 'c', 'w', 'a', 'b', 'door', 'tijd', 'opgave'])
+        && d.r is int && d.r >= 1 && d.r <= 6
+        && d.c is int && d.c >= 1 && d.c <= 16
+        && d.w in ['A', 'B']
+        && d.a is int && d.b is int
+        && d.a >= 0 && d.a <= 99 && d.b >= 0 && d.b <= 99
+        // de winnaar heeft meer games, behalve bij opgave door blessure (alleen beheer)
+        && (((d.w == 'A' && d.a > d.b) || (d.w == 'B' && d.b > d.a)) || d.get('opgave', false) == true)
+        && (!('opgave' in d) || d.opgave is bool)
         && d.door == request.auth.uid
         && d.tijd == request.time;
     }

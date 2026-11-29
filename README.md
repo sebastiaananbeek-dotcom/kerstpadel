@@ -2,12 +2,16 @@
 
 Een app voor ladder toernooien. Op het grote scherm in de hal voer je de uitslagen in. Spelers en toeschouwers kijken live mee op hun telefoon via een QR-code.
 
+## Versie 1.1
+
+Nieuw: betalingen met Tikkie links (senior en junior), reglement, uitslag doorgeven op de telefoon, prijzen (kampioenen en beste saldo met loting), gemengd spelen (heer of dame per speler), afmelden bij blessure of afzegging, aftelklok en de huisstijl van Padel Centrum Bol. De app draait op het eigen domein kerstpadel.nl (bestand `CNAME`). Versie 1.0 staat bewaard als release `v1.0`.
+
 ## Twee webadressen
 
 | Adres | Voor wie | Wat kan je |
 |---|---|---|
-| `https://sebastiaananbeek-dotcom.github.io/kerstpadel/` | Iedereen, via de QR-code | Alleen kijken: rondes, uitslagen, stand, zoeken op je naam |
-| `https://sebastiaananbeek-dotcom.github.io/kerstpadel/beheer/` | Laptop bij het grote scherm | Inloggen, spelers laden, indeling maken, uitslagen invoeren |
+| `https://kerstpadel.nl/` | Iedereen, via de QR-code | Alleen kijken: rondes, uitslagen, stand, zoeken op je naam |
+| `https://kerstpadel.nl/beheer/` | Laptop bij het grote scherm | Inloggen, spelers laden, indeling maken, uitslagen invoeren |
 
 ## Wat staat waar
 
@@ -79,7 +83,7 @@ Alleen accounts die hier staan mogen uitslagen invoeren. Een tweede beheerder? M
 
 ## Stap 4. Testen
 
-1. Open op de laptop `https://sebastiaananbeek-dotcom.github.io/kerstpadel/beheer/` en log in.
+1. Open op de laptop `https://kerstpadel.nl/beheer/` en log in.
 2. Rechtsboven staat **Live verbonden**. Laad de spelers en klik op **Maak indeling**.
 3. Klik op **QR** en scan de code met je telefoon. Je ziet de indeling.
 4. Voer op de laptop een uitslag in. Binnen een seconde staat hij op je telefoon.
@@ -104,4 +108,4 @@ Het gratis Spark-abonnement van Firebase is ruim genoeg: 50.000 keer lezen en 20
 
 ## Extra beveiliging (mag, hoeft niet)
 
-In de Google Cloud Console kun je de `apiKey` beperken tot je eigen website. Ga naar **APIs en services**, dan **Inloggegevens**, klik op de sleutel en kies bij **Websitebeperkingen** `sebastiaananbeek-dotcom.github.io/*`.
+In de Google Cloud Console kun je de `apiKey` beperken tot je eigen website. Ga naar **APIs en services**, dan **Inloggegevens**, klik op de sleutel en kies bij **Websitebeperkingen** `kerstpadel.nl/*` en `sebastiaananbeek-dotcom.github.io/*`.
