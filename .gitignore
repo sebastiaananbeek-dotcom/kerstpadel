@@ -1,0 +1,11 @@
+# Nooit naar GitHub: geheime sleutels en lokale bestanden
+*serviceAccount*.json
+*-adminsdk-*.json
+.env
+.env.*
+.firebase/
+firebase-debug.log
+firestore-debug.log
+node_modules/
+.DS_Store
+src-original.html
