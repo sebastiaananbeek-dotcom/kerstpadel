@@ -25,6 +25,15 @@ service cloud.firestore {
         && request.resource.data.actief.size() < 40;
     }
 
+    // Tikkie links: los van het toernooi, zodat ze blijven bij een nieuwe indeling.
+    match /app/betaallinks {
+      allow read: if true;
+      allow write: if isBeheerder()
+        && request.resource.data.keys().hasOnly(['senior', 'junior'])
+        && request.resource.data.senior is list && request.resource.data.senior.size() <= 5
+        && request.resource.data.junior is string && request.resource.data.junior.size() <= 500;
+    }
+
     // Het reglement: iedereen mag lezen, alleen een beheerder mag het aanpassen.
     match /app/reglement {
       allow read: if true;

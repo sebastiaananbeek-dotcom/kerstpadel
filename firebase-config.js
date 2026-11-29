@@ -21,4 +21,4 @@ export const firebaseConfig = {
 // Het vaste webadres van de live weergave. Hier verwijst de QR-code naar.
 // Bijvoorbeeld: "https://jouw-gebruikersnaam.github.io/kerstpadel/"
 // Laat leeg om automatisch het huidige adres te gebruiken.
-export const PUBLIEKE_URL = "https://sebastiaananbeek-dotcom.github.io/kerstpadel/";
+export const PUBLIEKE_URL = "https://kerstpadel.nl/";

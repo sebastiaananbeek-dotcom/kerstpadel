@@ -656,6 +656,17 @@ html.settings .hero{display:none}
 .subrow .acts{display:flex;gap:6px;justify-content:flex-end}
 .ic-swap{background:#3b3c2b;color:var(--lime)}
 .lout{background:var(--panel-2);border-left:3px solid var(--warn);padding:10px 12px;border-radius:8px;margin:0;line-height:1.4}
+.linkwarn{background:rgba(229,111,10,.14);border:1px solid var(--orange,#E56F0A);color:#fff;border-radius:12px;padding:.8rem 1rem;font-weight:600;margin-bottom:1rem}
+/* telefoon: zwarte kop, knoppen onderin */
+html.mode-live, html.mode-live body{background:#000}
+html.mode-live body{background:radial-gradient(circle at 100% 0%,rgba(175,202,21,.08),transparent 34%),var(--bg);background-attachment:fixed}
+#live{padding-top:0;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.lhint{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;line-height:1.45;color:#d9d6c3}
+.lhint b:first-child{display:block;font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.1rem;color:var(--fg);margin-bottom:4px}
+@media (max-width:420px){ .lhead .lstatus{font-size:0;padding:5px} .lhead .lstatus.ok::before{margin:0} }
+.lviewhead{display:flex;align-items:center;gap:12px}
+.lviewhead h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:1.6rem;line-height:1}
+.lviewhead button{background:var(--panel);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:7px 14px;font-weight:800;font-size:.85rem}
 /* ===================== Huisstijl Padel Centrum Bol ===================== */
 html{font-feature-settings:"lnum" 1}
 html,body{background:var(--bg)}
@@ -725,6 +736,47 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
 .lhead h1{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:1.45rem}
 /* tabellen */
 .stattable thead th,.lstand thead th{font-family:var(--display);font-weight:800}
+
+/* ===== 1.2 telefoon kop en navigatie ===== */
+.lhead{position:sticky;top:0;z-index:20;background:#000 !important;backdrop-filter:none;border-bottom:1px solid #1f2014;
+  margin-left:calc(-1 * max(16px, env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px, env(safe-area-inset-right,0px)));
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) 12px max(16px, env(safe-area-inset-left,0px));
+  grid-template-columns:minmax(0,auto) minmax(0,1fr)}
+.lhead .pcb-logo.lhlogo{height:30px}
+.lhead .lright{min-width:0;flex-wrap:nowrap}
+.lhead .lregbtn{white-space:nowrap;font-size:.68rem;padding:6px 10px;flex:none}
+.lhead .lstatus{flex:none}
+.lhead h1{font-size:clamp(1.15rem,5.4vw,1.45rem)}
+.lnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;border:none;border-radius:0;
+  background:#000;border-top:1px solid #1f2014;padding:10px max(16px, env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+.lnav button{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px !important;padding:9px 6px;background:#14150c;color:#d9d6c3;font-family:var(--display);font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid #2a2b1c}
+.lnav button svg{width:22px;height:22px}
+.lnav button[aria-pressed="true"]{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+@media (min-width:761px){ .lnav{max-width:760px;margin:0 auto;border-left:1px solid #1f2014;border-right:1px solid #1f2014;border-radius:14px 14px 0 0} }
+
+/* ===== 1.2 onderbalk: betaalbalk + drie knoppen ===== */
+.lbottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#000;border-top:1px solid #1f2014}
+.lbottom .lnav{position:static;border-top:none;grid-template-columns:repeat(3,1fr);gap:8px}
+.lnav button{font-size:.7rem;letter-spacing:.03em;line-height:1.15;padding:8px 4px}
+.lbottom .paybanner{margin:10px max(16px, env(safe-area-inset-right,0px)) 0 max(16px, env(safe-area-inset-left,0px));padding:10px 12px;border-radius:12px}
+.lbottom .paybanner b{font-size:1rem}
+.lbottom .paybanner .pbtxt > span{font-size:.78rem}
+.lbottom .pbbtn{padding:9px 14px;font-size:.9rem}
+html.haspay #live{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+#lBack{display:none}
+@media (min-width:761px){ .lbottom{max-width:760px;margin:0 auto;border-left:1px solid #1f2014;border-right:1px solid #1f2014;border-radius:14px 14px 0 0} .lbottom .lnav{max-width:none;border:none;border-radius:0} }
+
+/* ===== 1.2 QR linksonder op het scorebord ===== */
+.qrdock{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:35;display:flex;flex-direction:column;align-items:center;gap:8px;
+  background:#fff;border:4px solid var(--lime);border-radius:16px;padding:10px 10px 8px;box-shadow:0 0 0 4px #19180A,0 8px 26px rgba(0,0,0,.5);cursor:pointer}
+.qrdockcode{display:block;width:clamp(110px,9vw,170px);aspect-ratio:1}
+.qrdockcode img,.qrdockcode canvas{width:100% !important;height:100% !important;display:block}
+.qrdocktxt{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:.72rem;line-height:1.1;letter-spacing:.06em;color:#19180A;text-align:center}
+.qrdock:hover{border-color:var(--orange,#E56F0A)}
+
+.smdanger{margin-top:8px}
+.smdanger .tx{color:#ffb4a6}
+.ic-trash{background:var(--loss);color:#fff}
 </style>
 </head>
 <body>
@@ -741,7 +793,7 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
             <button id="fsBtn" type="button" class="small" title="Volledig scherm" aria-label="Volledig scherm">⤢</button>
             <details class="admin" id="adminBox">
               <summary>Admin</summary>
-              <div class="adminmenu"><button id="lotBtn" type="button" class="lotmenu" hidden>Loting beste saldo</button><button id="statsBtn" type="button">Statistieken</button><button id="qrBtn2" type="button">QR-code tonen</button><button id="subsBtn" type="button">Spelers aanpassen</button><button id="resetBtn" type="button" class="danger">Uitslagen wissen</button><button id="logoutBtn" type="button" hidden>Uitloggen</button></div>
+              <div class="adminmenu"><button id="lotBtn" type="button" class="lotmenu" hidden>Loting beste saldo</button><button id="statsBtn" type="button">Statistieken</button><button id="qrBtn2" type="button">QR-code tonen</button><button id="subsBtn" type="button">Spelers aanpassen</button><button id="resetBtn" type="button" class="danger" hidden>Uitslagen wissen</button><button id="logoutBtn" type="button" hidden>Uitloggen</button></div>
             </details>
           </div>
         </div>
@@ -753,7 +805,7 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
       <button class="vtab" id="vWin" data-v="winnaars" role="tab" type="button">Winnaars</button>
       <button class="vtab" id="vPay" data-v="betalingen" role="tab" type="button" hidden>Betalingen</button>
       <span class="syncbar" id="syncbar"><i></i><span>Lokaal</span></span>
-      <span class="ver" title="Versie van de app">v1.1</span>
+      <span class="ver" title="Versie van de app">v1.2</span>
       <div class="acct">
         <button type="button" class="avatar" id="avatarBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="setMenu" title="Instellingen">B</button>
         <div class="setmenu" id="setMenu" role="menu" hidden>
@@ -764,6 +816,8 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
             <button type="button" role="menuitem" data-go="betalingen"><span class="ic ic-euro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5a6.5 6.5 0 0 0-6.2 4.5H6v2h2.5a7 7 0 0 0 0 1H6v2h2.8a6.5 6.5 0 0 0 10.7 2.4l-1.4-1.4A4.5 4.5 0 0 1 10.9 15H15v-2h-4.5a5 5 0 0 1 0-1H15v-2h-4.1A4.5 4.5 0 0 1 18.1 8l1.4-1.4A6.5 6.5 0 0 0 15 5.5Z" fill="currentColor"/></svg></span><span class="tx">Betalingen<small id="smPay">Wie heeft betaald</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" role="menuitem" data-go="reglement"><span class="ic ic-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM8.5 11h9v1.6h-9V11Zm0 3.5h9v1.6h-9v-1.6Zm0 3.5h6v1.6h-6V18Z" fill="currentColor"/></svg></span><span class="tx">Reglement<small>Spelregels voor de telefoons</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" role="menuitem" id="smSubs"><span class="ic ic-swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3.5-3.5L16 2l6 6-6 6-1.5-1.5L18 9H7V7Zm10 10H6l3.5 3.5L8 22l-6-6 6-6 1.5 1.5L6 15h11v2Z" fill="currentColor"/></svg></span><span class="tx">Spelers aanpassen<small id="smSubsSub">Invaller, afmelden, blessure</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="smgroup smdanger"><button type="button" role="menuitem" id="smReset"><span class="ic ic-trash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h2v-8h-2Zm4 0v8h-2" fill="currentColor"/></svg></span><span class="tx">Alle uitslagen wissen<small>De indeling blijft staan</small></span></button>
           </div>
         </div>
       </div>
@@ -846,6 +900,7 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
     </div>
     <div class="paylist" id="payList"></div>
     <p class="note">Senior € 25,00 · Junior € 12,50. Vink aan wie betaald heeft.</p>
+    <div class="linkwarn" id="linkWarn" hidden></div>
     <div class="linkbox">
       <div><h3>Betaallinks<span class="dot">.</span></h3>
       <p class="note">Als een speler op zijn telefoon zijn naam kiest en nog niet heeft betaald, komt bovenaan de balk "Vergeet niet te betalen" met de knop <b>Betaal nu</b>.</p>
@@ -863,6 +918,7 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
     <div class="statbox"><table class="stattable"><thead><tr><th>#</th><th>Speler</th><th class="n">Wedstrijden</th><th class="n">Gewonnen games</th><th class="n">Verloren games</th><th class="n">Saldo</th></tr></thead><tbody id="statRows"></tbody></table></div>
   </section>
 
+  <button type="button" class="qrdock" id="qrDock" hidden title="Groot tonen"><span class="qrdockcode" id="qrDockCode"></span><span class="qrdocktxt">Scan en volg<br>alles live</span></button>
   <section id="board" hidden>
     <div class="planwrap">
       <div id="confirmBox"></div>
@@ -928,7 +984,7 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
       <div class="kicker">Live meekijken</div>
       <h2>Scan en volg alles live<span class="dot">.</span></h2>
       <div class="qrcode" id="qrCode"></div>
-      <div class="qrurl" id="qrUrl"></div>
+      <div class="qrurl" id="qrUrl" hidden></div>
       <button type="button" id="qrClose">Sluiten</button>
     </div>
   </div>
@@ -941,16 +997,19 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
     <div class="lt"><span>Live</span><h1 class="tnameText">Kerstpadel 2026</h1></div>
     <div class="lright"><span class="lstatus" id="lStatus">Laden</span><button type="button" class="lregbtn" id="lRegBtn" aria-pressed="false">Reglement</button></div>
   </header>
-  <div class="paybanner" id="payBanner" hidden>
-    <div class="pbtxt"><b>Vergeet niet te betalen<span class="dot">.</span></b><span>Senior € 25,00 · Junior € 12,50</span></div>
-    <button type="button" class="pbbtn" id="payNow">Betaal nu</button>
-  </div>
   <div class="lsearch">
     <input id="lSearch" type="search" list="lNames" placeholder="Zoek je naam" autocomplete="off" aria-label="Zoek je naam">
     <datalist id="lNames"></datalist>
     <div id="lMe"></div>
   </div>
-  <div class="lseg" role="tablist"><button type="button" role="tab" data-lv="games">Wedstrijden</button><button type="button" role="tab" data-lv="stand">Stand</button></div>
+  <div class="lviewhead" id="lViewHead" hidden><button type="button" id="lBack" aria-label="Terug naar mijn wedstrijden">‹ Terug</button><h2 id="lViewTitle"></h2></div>
+  <div class="lbottom">
+  <div class="paybanner" id="payBanner" hidden>
+    <div class="pbtxt"><b>Vergeet niet te betalen<span class="dot">.</span></b><span>Senior € 25,00 · Junior € 12,50</span></div>
+    <button type="button" class="pbbtn" id="payNow">Betaal nu</button>
+  </div>
+  <nav class="lseg lnav" aria-label="Schermen"><button type="button" data-lv="me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5Z" fill="currentColor"/></svg>Eigen wedstrijden</button><button type="button" data-lv="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4V4Zm2 2v5h5V6H6Zm7 0v5h5V6h-5Zm-7 7v5h5v-5H6Zm7 0v5h5v-5h-5Z" fill="currentColor"/></svg>Alle wedstrijden</button><button type="button" data-lv="stand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z" fill="currentColor"/></svg>Stand</button></nav>
+  </div>
   <div id="lGames">
     <div class="lrounds" id="lRounds" role="tablist"></div>
     <div class="lroundhead" id="lRoundHead"></div>
@@ -975,18 +1034,19 @@ button:focus-visible,.filebtn:focus-within,input:focus-visible,textarea:focus-vi
       <p class="note">Vul het aantal gewonnen games in. De uitslag telt meteen en is daarna alleen door de organisatie te veranderen.</p>
     </div>
   </div>
-  <p class="lfoot">Kies je naam om een uitslag van je eigen wedstrijd door te geven. Klopt een uitslag niet? Meld het bij de organisatie. · versie 1.1</p>
+
 </section>
 
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-const APP_VERSION = "1.1";
+const APP_VERSION = "1.2";
 const TIMES = {1:"14:00",2:"14:30",3:"15:00",4:"15:30",5:"16:00",6:"16:30"};
 // Twee standen van dezelfde app: ?beheer is het grote scherm (invoer), zonder ?beheer is het de live weergave (alleen kijken).
 const PARAMS = new URLSearchParams(location.search);
 const MODE = PARAMS.has("beheer") ? "admin" : "live";
 document.documentElement.classList.add(MODE === "admin" ? "mode-admin" : "mode-live");
+if(MODE !== "admin"){ const tc = document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute("content", "#000000"); }
 let SYNC = null;          // Firebase-koppeling (null = lokale modus, alles blijft in deze browser)
 let IS_ADMIN = false;     // ingelogd met een account dat in de lijst beheerders staat
 const MAXP = 64, MINP = 16;
@@ -1132,11 +1192,14 @@ $("file").addEventListener("change", async e=>{
     const onlyPart = h => /tussenvoegsel|first ?name|last ?name|surname/.test(h) || (/voornaam/.test(h) && !/achternaam/.test(h)) || (/achternaam/.test(h) && !/voor/.test(h));
     let ni = pickBest(h=>/naam|name|speler|player|deelnemer/.test(h) && !/e-?mail|team|partner/.test(h) && !onlyPart(h));
     const mailLike = c => body.filter(r=>/@|^anoniem|^anonymous/i.test(String(r[c]??""))).length > body.length/2;
-    if(ni<0 && (vi<0 || ai<0)){ ni = [...Array(cols).keys()].find(c=>filled(c)>=0.5 && numShare(c)<0.5 && !mailLike(c)) ?? 0; }
+    const genderLike = c => { const v = body.map(r=>String(r[c]??"").trim()).filter(Boolean); return v.length > 0 && v.filter(x=>parseG(x)).length / v.length >= 0.9 && v.every(x=>x.length<=8); };
+    if(ni<0 && (vi<0 || ai<0)){ ni = [...Array(cols).keys()].find(c=>filled(c)>=0.5 && numShare(c)<0.5 && !mailLike(c) && !genderLike(c)) ?? 0; }
     let ri = -1, rs = 0;
     head.forEach((h,c)=>{ if(isRate(h)){ const v = numShare(c)*filled(c); if(v>rs){ rs=v; ri=c; } } });
     if(ri<0){ ri = [...Array(cols).keys()].find(c=>c!==ni && c!==vi && c!==ai && filled(c)>=0.5 && numShare(c)>=0.8) ?? -1; }
-    const gi = pickBest(h=>/geslacht|gender|sekse|sexe|^m\/v|^h\/d|heer|dame|^m\/f/.test(h));
+    // Kolom heer of dame: eerst op de kop, anders een kolom waarin bijna alles H, D, M, V, man of vrouw is.
+    let gi = pickBest(h=>/geslacht|gender|sekse|sexe|^m\s*\/\s*v|^h\s*\/\s*d|^m\s*of\s*v|^h\s*of\s*d|heer|dame|^m\/f/.test(h));
+    if(gi<0){ gi = [...Array(cols).keys()].find(c=>{ const v = body.map(r=>String(r[c]??"").trim()).filter(Boolean); return v.length >= Math.max(4, body.length*0.6) && v.filter(x=>parseG(x)).length / v.length >= 0.9 && v.every(x=>x.length<=8); }) ?? -1; }
     const useSplit = vi>=0 && ai>=0 && ni<0;
     state.players = body.map(r=>({
       name: (useSplit ? [r[vi], tv>=0 ? r[tv] : "", r[ai]].map(x=>String(x??"").trim()).filter(Boolean).join(" ") : String(r[ni] ?? "")).trim(),
@@ -1146,7 +1209,7 @@ $("file").addEventListener("change", async e=>{
     if(!state.players.length) throw new Error("Ik vond geen kolom met namen. Zorg dat er een kolom is met \"naam\" in de kop, of zet de namen in kolom A.");
     state.demo = false; autoSync(); save(); renderPlayers(); renderBoard();
     const colName = ri>=0 ? (head[ri] ? `kolom "${esc(rows[hi][ri])}"` : `kolom ${String.fromCharCode(65+ri)}`) : "";
-    msg.innerHTML = `<div class="msg ok">${state.players.length} spelers ingelezen uit ${esc(f.name)}. ${ri>=0 ? `Gesorteerd op ${colName}, ${state.higherBetter?"hoogste":"laagste"} eerst. Bij gelijke rating op alfabet.` : "Geen rating gevonden, de volgorde van de lijst telt."} ${gi>=0 ? `Heer of dame gelezen uit kolom "${esc(rows[hi][gi])}".` : "Geen kolom geslacht gevonden. Vul H of D per speler in."}</div>`;
+    msg.innerHTML = `<div class="msg ok">${state.players.length} spelers ingelezen uit ${esc(f.name)}. ${ri>=0 ? `Gesorteerd op ${colName}, ${state.higherBetter?"hoogste":"laagste"} eerst. Bij gelijke rating op alfabet.` : "Geen rating gevonden, de volgorde van de lijst telt."} ${gi>=0 ? `Heer of dame gelezen uit ${hi>=0 && head[gi] ? `kolom "${esc(rows[hi][gi])}"` : `kolom ${String.fromCharCode(65+gi)}`}.` : "Geen kolom met heer of dame gevonden. Vul H of D per speler in."}</div>`;
   }catch(err){
     msg.innerHTML = `<div class="msg err">Dit bestand kon ik niet lezen. ${esc(err.message)}</div>`;
   }
@@ -1274,6 +1337,7 @@ function applyView(){
   $("vWin").disabled = !on;
   if(v === "winnaars" && on) renderWinners();
   $("topctrl").hidden = v !== "rondes";
+  renderQrDock();
   $("vRondes").disabled = !on;
   ["vSpelers","vRondes","vWin","vPay"].forEach(id=>$(id).setAttribute("aria-selected", String($(id).dataset.v === v)));
   // instellingen: Spelers en Betalingen
@@ -1283,13 +1347,13 @@ function applyView(){
   $("setTitle").firstChild.textContent = v === "betalingen" ? "Betalingen" : v === "reglement" ? "Reglement" : "Spelers";
   document.querySelectorAll(".setseg [data-go]").forEach(b=>{ b.setAttribute("aria-selected", String(b.dataset.go === v)); b.disabled = b.dataset.go === "betalingen" && !on; });
   document.querySelectorAll(".smgroup [data-go=betalingen]").forEach(b=>b.disabled = !on);
-  $("smSubs").disabled = !on;
+  $("smSubs").disabled = !on; $("smReset").disabled = !on;
   $("setClose").hidden = !on && v !== "reglement";
 }
 function setMenu(open){
   $("setMenu").hidden = !open; $("avatarBtn").setAttribute("aria-expanded", String(open));
   if(open){
-    if(state.ranked){ const n = state.ranked.filter(x=>!(state.pay[x] && state.pay[x].betaald)).length; $("smPay").textContent = n ? `${n} nog niet betaald` : "Iedereen heeft betaald";
+    if(state.ranked){ const n = state.ranked.filter(x=>!(state.pay[x] && state.pay[x].betaald)).length; $("smPay").textContent = (!state.links.length && !state.jlink) ? "Let op: nog geen Tikkie links" : (n ? `${n} nog niet betaald` : "Iedereen heeft betaald");
       const k = Object.keys(state.subs.out||{}).length + Object.keys(state.subs.perm||{}).length + Object.values(state.subs.once||{}).reduce((t,m)=>t+Object.keys(m).length,0); $("smSubsSub").textContent = k ? `${k} wijziging${k===1?"":"en"} vandaag` : "Invaller, afmelden, blessure"; }
     const first = $("setMenu").querySelector("button:not([disabled])"); if(first) first.focus();
   }
@@ -1475,6 +1539,7 @@ function renderSubs(){
 }
 function openSubs(){ if(!state.ranked){ toast("Maak eerst een indeling."); return; } setMenu(false); if(state.view !== "rondes"){ state.view = "rondes"; save(); applyView(); } $("drawer").hidden = false; subOpen = null; $("subSearch").value = ""; renderSubs(); }
 $("smSubs").addEventListener("click", ev=>{ ev.stopPropagation(); openSubs(); });
+$("smReset").addEventListener("click", ev=>{ ev.stopPropagation(); setMenu(false); if(!state.ranked) return; if(state.view !== "rondes"){ state.view = "rondes"; save(); applyView(); } $("resetBtn").onclick(); window.scrollTo({top:0}); });
 $("subsBtn").onclick = ()=>{ $("adminBox").open = false; $("drawer").hidden = false; subOpen = null; $("subSearch").value = ""; renderSubs(); };
 $("drawerClose").onclick = ()=>{ $("drawer").hidden = true; };
 $("drawer").addEventListener("click", ev=>{ if(ev.target === $("drawer")) $("drawer").hidden = true; });
@@ -1576,13 +1641,21 @@ function commitTournament(){
   if(SYNC){
     const data = { naam: state.tname, geslacht: state.gmap, players: state.players.map(p=>({name: String(p.name).trim(), rating: String(p.rating ?? ""), g: p.g === "H" || p.g === "D" ? p.g : ""})).filter(p=>p.name),
                    ranked: state.ranked, higherBetter: !!state.higherBetter, subs: state.subs, buddies: {}, betalingen: state.pay, betaallinks: state.links, juniorlink: state.jlink };
-    SYNC.createTournament(data).then(tid=>{ state.tid = tid; save(); toast("Indeling staat live op alle schermen.", true); }).catch(syncErr);
+    SYNC.createTournament(data).then(tid=>{ state.tid = tid; save(); toast("Indeling staat live op alle schermen.", true); return SYNC.resetPayCounter(tid); }).catch(syncErr);
   }
 }
 $("tname").addEventListener("input", e=>{ state.tname = e.target.value.trim() || "Kerstpadel"; setTitle(); save();
   clearTimeout(window._tn); window._tn = setTimeout(()=>{ if(SYNC && state.tid && IS_ADMIN) SYNC.updateTournament(state.tid, {naam: state.tname}).catch(syncErr); }, 800); });
 
 /* ---------- gegevens van Firebase verwerken ---------- */
+let appLinks = false;   // true zodra app/betaallinks bestaat
+function applyLinks(v){
+  if(!v){ appLinks = false; return; }
+  appLinks = true;
+  state.links = Array.isArray(v.senior) ? v.senior.filter(x=>typeof x === "string" && x) : [];
+  state.jlink = typeof v.junior === "string" ? v.junior : "";
+  save(); renderAll();
+}
 function applyRemote(d){
   if(!d.tid){ if(MODE === "live"){ state.ranked = null; state.tid = null; } renderAll(); return; }
   const t = d.t; if(!t) return;
@@ -1593,8 +1666,8 @@ function applyRemote(d){
   state.subs = t.subs || {}; state.subs.perm = state.subs.perm || {}; state.subs.once = state.subs.once || {}; state.subs.out = state.subs.out || {};
   state.buddies = t.buddies || {};
   state.pay = t.betalingen || {};
-  state.links = Array.isArray(t.betaallinks) ? t.betaallinks : [];
-  state.jlink = typeof t.juniorlink === "string" ? t.juniorlink : "";
+  // Links komen uit app/betaallinks. Alleen als dat document nog niet bestaat: oude plek in het toernooi.
+  if(!appLinks){ state.links = Array.isArray(t.betaallinks) ? t.betaallinks : []; state.jlink = typeof t.juniorlink === "string" ? t.juniorlink : ""; }
   state.loting = t.loting && typeof t.loting === "object" ? t.loting : null;
   state.gmap = t.geslacht && typeof t.geslacht === "object" ? t.geslacht : {};
   const res = {}, gm = {}, via = {}, opg = {};
@@ -1767,7 +1840,15 @@ $("payList").addEventListener("click", ev=>{
 });
 $("paySearch").addEventListener("input", renderPay);
 $("payFilter").addEventListener("click", ev=>{ const b = ev.target.closest("[data-f]"); if(!b) return; payFilter = b.dataset.f; renderPay(); });
+function linkWarning(){
+  const juniors = state.ranked ? state.ranked.filter(n=>payOf(n).tarief === "junior").length : 0;
+  if(!state.links.length && !state.jlink) return "Er zijn nog geen Tikkie links. Spelers zien op hun telefoon geen betaalbalk. Vul hieronder de links in en klik op Links opslaan.";
+  if(!state.links.length) return "Er is nog geen seniorlink. Senioren zien op hun telefoon geen betaalbalk.";
+  if(juniors && !state.jlink) return `Er ${juniors===1?"is 1 junior":"zijn "+juniors+" junioren"}, maar nog geen juniorlink. Junioren zien op hun telefoon geen betaalbalk.`;
+  return "";
+}
 function renderLinks(){
+  const w = linkWarning(); $("linkWarn").hidden = !w; $("linkWarn").textContent = w;
   const box = $("linkFields"); if(box.contains(document.activeElement)) return;
   box.innerHTML = `<div class="lnkgroup">Senior · ${euro(TARIEF.senior)}</div>`
     + [0,1,2,3,4].map(i=>`<label for="lnk${i}">Senior ${i+1}<input id="lnk${i}" type="url" inputmode="url" placeholder="https://tikkie.me/pay/..." value="${esc(state.links[i] || "")}" autocomplete="off"></label>`).join("")
@@ -1785,7 +1866,7 @@ $("linkSave").onclick = ()=>{
   if(bad){ $("linkNote").textContent = "Een link moet beginnen met https://"; return; }
   state.links = ids.slice(0,5).map(id=>$(id).value.trim()).filter(Boolean);
   state.jlink = $("lnkJ").value.trim(); save();
-  if(SYNC && state.tid) SYNC.updateTournament(state.tid, {betaallinks: state.links, juniorlink: state.jlink}).then(()=>SYNC.resetPayCounter(state.tid)).then(()=>toast("Betaallinks opgeslagen.", true)).catch(syncErr);
+  if(SYNC) SYNC.saveLinks(state.links, state.jlink).then(()=>state.tid ? SYNC.resetPayCounter(state.tid) : null).then(()=>toast("Betaallinks opgeslagen. Ze blijven ook bij een nieuwe indeling staan.", true)).catch(syncErr);
   else toast("Betaallinks opgeslagen.", true);
   document.activeElement.blur(); renderLinks();
 };
@@ -1909,6 +1990,17 @@ $("lgOut").onclick = ()=>SYNC && SYNC.logout();
 $("logoutBtn").onclick = ()=>{ $("adminBox").open = false; SYNC && SYNC.logout(); };
 
 /* ---------- QR-code ---------- */
+// Kleine QR-code linksonder op het scorebord. Klik = groot tonen.
+let qrDockUrl = "";
+function renderQrDock(){
+  const show = MODE === "admin" && (state.view || "rondes") === "rondes" && !!state.ranked;
+  $("qrDock").hidden = !show;
+  if(!show) return;
+  const url = liveUrl();
+  if(url === qrDockUrl && $("qrDockCode").firstChild) return;
+  qrDockUrl = url; $("qrDockCode").innerHTML = "";
+  if(window.QRCode) new QRCode($("qrDockCode"), {text: url, width: 300, height: 300, colorDark: "#19180A", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M});
+}
 function liveUrl(){
   const cfg = window.SYNC_CONFIG && window.SYNC_CONFIG.PUBLIEKE_URL;
   if(cfg) return cfg;
@@ -1925,7 +2017,7 @@ function showQr(){
   $("qrUrl").textContent = url.replace(/^https?:\/\//, "");
   $("qrOverlay").hidden = false;
 }
-$("qrBtn").onclick = showQr; $("qrBtn2").onclick = showQr;
+$("qrBtn").onclick = showQr; $("qrBtn2").onclick = showQr; $("qrDock").onclick = showQr;
 $("qrClose").onclick = ()=>$("qrOverlay").hidden = true;
 $("qrOverlay").addEventListener("click", ev=>{ if(ev.target === $("qrOverlay")) $("qrOverlay").hidden = true; });
 document.addEventListener("keydown", ev=>{ if(ev.key === "Escape") $("qrOverlay").hidden = true; });
@@ -1934,8 +2026,10 @@ document.addEventListener("keydown", ev=>{ if(ev.key === "Escape") $("qrOverlay"
    Live weergave voor telefoons: alleen lezen
    =================================================================== */
 const LKEY = "padel-live-ui";
-let lui = {view: "games", round: 0, q: ""};
+let lui = {view: "me", round: 0, q: ""};
 try{ Object.assign(lui, JSON.parse(localStorage.getItem(LKEY)) || {}); }catch(e){}
+// Bij openen altijd op het startscherm (mijn wedstrijden) beginnen.
+lui.view = "me";
 const lsave = ()=>{ try{ localStorage.setItem(LKEY, JSON.stringify(lui)); }catch(e){} };
 function autoRound(e){
   const cur = currentRound(); if(cur) return cur;
@@ -1986,11 +2080,21 @@ function renderRules(){
   else { $("lGames").hidden = lui.view === "stand"; $("lStand").hidden = lui.view !== "stand";
     document.querySelectorAll(".lseg button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.lv === lui.view))); }
 }
-function openRules(on){ if(on){ if(lui.view !== "regels") lui.prev = lui.view; lui.view = "regels"; } else lui.view = lui.prev && lui.prev !== "regels" ? lui.prev : "games"; lsave(); renderLive(); window.scrollTo({top:0}); }
+function openRules(on){ if(on){ if(lui.view !== "regels") lui.prev = lui.view; lui.view = "regels"; } else lui.view = lui.prev && lui.prev !== "regels" ? lui.prev : "me"; lsave(); renderLive(); window.scrollTo({top:0}); }
 $("lRegBtn").addEventListener("click", ()=>openRules(lui.view !== "regels"));
 $("lRegBack").addEventListener("click", ()=>openRules(false));
 function renderLive(){
-  try{ renderLiveInner(); } finally { renderRules(); }
+  try{ renderLiveInner(); } finally { renderRules(); applyLiveView(); }
+}
+function applyLiveView(){
+  const v = ["me","games","stand","regels"].includes(lui.view) ? lui.view : "me";
+  $("lGames").hidden = v !== "games"; $("lStand").hidden = v !== "stand"; $("lRules").hidden = v !== "regels";
+  document.querySelector(".lsearch").hidden = v !== "me";
+  document.documentElement.classList.toggle("haspay", !$("payBanner").hidden);
+  $("lViewHead").hidden = !(v === "games" || v === "stand");
+  $("lViewTitle").innerHTML = v === "games" ? 'Alle wedstrijden<span class="dot">.</span>' : 'Stand<span class="dot">.</span>';
+  document.querySelectorAll(".lnav button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.lv === v)));
+  $("lRegBtn").setAttribute("aria-pressed", String(v === "regels"));
 }
 function renderLiveInner(){
   renderPayBanner();
@@ -2054,7 +2158,7 @@ function renderLiveInner(){
 }
 function renderMe(e){
   const q = lui.q.trim(), box = $("lMe");
-  if(!q){ box.innerHTML = ""; return; }
+  if(!q){ box.innerHTML = `<div class="lhint"><b>Zoek je naam</b>Dan zie je hier al je wedstrijden: hoe laat, op welke baan, met wie en tegen wie. Met de knoppen onderin zie je <b>Alle wedstrijden</b> en de <b>Stand</b>.</div>`; return; }
   const rows = [];
   for(let r=1; r<=6; r++) for(const c of courtsOf(r)){
     const g = e.partial(r,c), full = e.game(r,c);
@@ -2131,7 +2235,8 @@ $("rpSend").onclick = sendReport;
 $("repBox").addEventListener("click", ev=>{ if(ev.target === $("repBox")) closeReport(); });
 ["rpUs","rpThem"].forEach(id=>$(id).addEventListener("input", ()=>{ $("rpErr").textContent = ""; }));
 ["rpUs","rpThem"].forEach(id=>$(id).addEventListener("keydown", ev=>{ if(ev.key === "Enter"){ if(id === "rpUs") $("rpThem").focus(); else sendReport(); } }));
-document.querySelector(".lseg").addEventListener("click", ev=>{ const b=ev.target.closest("[data-lv]"); if(!b) return; lui.view = b.dataset.lv; lsave(); renderLive(); });
+document.querySelector(".lseg").addEventListener("click", ev=>{ const b=ev.target.closest("[data-lv]"); if(!b) return; lui.view = b.dataset.lv; lsave(); renderLive(); window.scrollTo({top:0}); });
+$("lBack").addEventListener("click", ()=>{ lui.view = "me"; lsave(); renderLive(); window.scrollTo({top:0}); });
 $("lRounds").addEventListener("click", ev=>{ const b=ev.target.closest("[data-lr]"); if(!b) return; lui.round = +b.dataset.lr; lsave(); renderLive(); });
 
 /* ---------- Start ---------- */
@@ -2196,6 +2301,7 @@ function boot(){
     SYNC.onStatus(s=>setSyncState(s));
     SYNC.listen(applyRemote, err=>{ setSyncState("off"); console.error(err); });
     if(SYNC.listenReglement) SYNC.listenReglement(applyReglement);
+    if(SYNC.listenLinks) SYNC.listenLinks(applyLinks);
     if(MODE === "admin"){
       SYNC.onAuth((user, admin)=>{ IS_ADMIN = admin; showLogin(!admin, user); $("logoutBtn").hidden = !user; $("smWho").textContent = user ? (user.email || "Ingelogd") : "Niet ingelogd"; renderAll(); });
     }
@@ -2274,6 +2380,8 @@ if (!conf || !conf.apiKey || String(conf.apiKey).startsWith("VUL")) {
       }),
       deleteResult: (tid, r, c) => fs.deleteDoc(fs.doc(db, "toernooien", tid, "uitslagen", `${r}_${c}`)),
       // Reglement: los van het toernooi, zodat het blijft staan bij een nieuw toernooi.
+      listenLinks(cb) { fs.onSnapshot(fs.doc(db, "app", "betaallinks"), (d) => cb(d.exists() ? d.data() : null), (e) => console.warn("Betaallinks laden mislukt", e)); },
+      saveLinks: (senior, junior) => fs.setDoc(fs.doc(db, "app", "betaallinks"), { senior, junior }),
       listenReglement(cb) { fs.onSnapshot(fs.doc(db, "app", "reglement"), (d) => cb(d.exists() ? (d.data().tekst || "") : ""), (e) => console.warn("Reglement laden mislukt", e)); },
       saveReglement: (t) => fs.setDoc(fs.doc(db, "app", "reglement"), { tekst: t }),
       updateTournament: (tid, fields) => fs.updateDoc(fs.doc(db, "toernooien", tid), fields),
