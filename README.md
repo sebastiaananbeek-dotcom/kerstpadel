@@ -6,6 +6,8 @@ Een app voor ladder toernooien. Op het grote scherm in de hal voer je de uitslag
 
 Nieuw: Tikkie links staan los van het toernooi (blijven bij een nieuwe indeling), waarschuwing als er geen links zijn, telefoon app met zwarte kop en drie knoppen onderin (Eigen wedstrijden, Alle wedstrijden, Stand) met de betaalbalk erboven, QR-code linksonder op het scorebord, heer of dame direct uit de Excel, Uitslagen wissen verplaatst naar het B menu. Versies 1.0 en 1.1 staan bewaard als release.
 
+Daarna toegevoegd: welkomscherm met toegangscode op de telefoon (code en aan of uit in beheer onder B, Toegangscode telefoon; standaardcode 0311), overal alleen voornamen (met de eerste letter van de achternaam als een voornaam dubbel is; de volledige naam blijft alleen in het beheer op je eigen computer), en oude toernooien opruimen vanuit beheer (B, Oude toernooien opruimen; het live toernooi kan niet weg).
+
 ## Versie 1.1
 
 Nieuw: betalingen met Tikkie links (senior en junior), reglement, uitslag doorgeven op de telefoon, prijzen (kampioenen en beste saldo met loting), gemengd spelen (heer of dame per speler), afmelden bij blessure of afzegging, aftelklok en de huisstijl van Padel Centrum Bol. De app draait op het eigen domein kerstpadel.nl (bestand `CNAME`). Versie 1.0 staat bewaard als release `v1.0`.

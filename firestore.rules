@@ -34,6 +34,22 @@ service cloud.firestore {
         && request.resource.data.junior is string && request.resource.data.junior.size() <= 500;
     }
 
+    // Toegangscode van de telefoon app. Openbaar staat alleen de hash, de telefoon controleert de code daarmee.
+    match /app/toegang {
+      allow read: if true;
+      allow write: if isBeheerder()
+        && request.resource.data.keys().hasOnly(['hash', 'aan'])
+        && request.resource.data.hash is string && request.resource.data.hash.size() == 64
+        && request.resource.data.aan is bool;
+    }
+    // De leesbare code, alleen voor beheerders.
+    match /app/toegangbeheer {
+      allow read: if isBeheerder();
+      allow write: if isBeheerder()
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code is string && request.resource.data.code.size() >= 4 && request.resource.data.code.size() <= 8;
+    }
+
     // Het reglement: iedereen mag lezen, alleen een beheerder mag het aanpassen.
     match /app/reglement {
       allow read: if true;
@@ -47,7 +63,9 @@ service cloud.firestore {
     match /toernooien/{toernooiId} {
       allow read: if true;
       allow create, update: if isBeheerder() && geldigToernooi(request.resource.data);
-      allow delete: if false;
+      // Een beheerder mag oude toernooien opruimen, maar nooit het toernooi dat nu live staat.
+      allow delete: if isBeheerder()
+        && get(/databases/$(database)/documents/app/instellingen).data.actief != toernooiId;
 
       // Uitslagen: elk een eigen document, zodat gelijktijdige invoer elkaar niet overschrijft.
       // Tellers voor de betaallinks (c0 t/m c4). Iedereen mag precies 1 teller met 1 verhogen, verder niets.
