@@ -34,6 +34,14 @@ service cloud.firestore {
         && request.resource.data.junior is string && request.resource.data.junior.size() <= 500;
     }
 
+    // App voor spelers dicht (alleen welkomstbericht) of live. Iedereen mag lezen, alleen een beheerder mag het omzetten.
+    match /app/opening {
+      allow read: if true;
+      allow write: if isBeheerder()
+        && request.resource.data.keys().hasOnly(['open'])
+        && request.resource.data.open is bool;
+    }
+
     // Toegangscode van de telefoon app. Openbaar staat alleen de hash, de telefoon controleert de code daarmee.
     match /app/toegang {
       allow read: if true;
@@ -93,10 +101,29 @@ service cloud.firestore {
       }
     }
 
+    // Klik op de knop betalen. Alleen om te zien wie waarschijnlijk betaald heeft, geen bewijs.
+    // Per speler één document (de naam is de sleutel) met de laatste tijd en het aantal kliks.
+    // Iedereen mag zijn klik opslaan voor een naam uit het actieve toernooi. Alleen een beheerder mag ze lezen of wissen.
+    match /betaalkliks/{klikId} {
+      allow read, delete: if isBeheerder();
+      allow create: if geldigeKlik(klikId) && request.resource.data.aantal == 1;
+      allow update: if geldigeKlik(klikId) && request.resource.data.aantal == resource.data.aantal + 1;
+    }
+
     // Lijst met beheerders. Elke beheerder mag alleen zijn eigen regel lezen. Schrijven kan alleen via de Console.
     match /beheerders/{uid} {
       allow read: if ingelogd() && request.auth.uid == uid;
       allow write: if false;
+    }
+
+    function geldigeKlik(klikId) {
+      let d = request.resource.data;
+      let actief = get(/databases/$(database)/documents/app/instellingen).data.actief;
+      return d.keys().hasOnly(['naam', 'tijd', 'aantal'])
+        && d.naam is string && d.naam == klikId
+        && d.aantal is int
+        && d.tijd == request.time
+        && d.naam in get(/databases/$(database)/documents/toernooien/$(actief)).data.ranked;
     }
 
     // een teller blijft gelijk of gaat precies 1 omhoog
@@ -122,7 +149,7 @@ service cloud.firestore {
 
     function geldigeTelefoonUitslag(d) {
       return d.keys().hasOnly(['r', 'c', 'w', 'a', 'b', 'door', 'naam', 'tijd'])
-        && d.r is int && d.r >= 1 && d.r <= 6
+        && d.r is int && d.r >= 1 && d.r <= 10
         && d.c is int && d.c >= 1 && d.c <= 16
         && d.w in ['A', 'B']
         && d.a is int && d.b is int
@@ -135,7 +162,7 @@ service cloud.firestore {
 
     function geldigeUitslag(d) {
       return d.keys().hasOnly(['r', 'c', 'w', 'a', 'b', 'door', 'tijd', 'opgave'])
-        && d.r is int && d.r >= 1 && d.r <= 6
+        && d.r is int && d.r >= 1 && d.r <= 10
         && d.c is int && d.c >= 1 && d.c <= 16
         && d.w in ['A', 'B']
         && d.a is int && d.b is int

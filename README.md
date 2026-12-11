@@ -2,6 +2,15 @@
 
 Een app voor ladder toernooien. Op het grote scherm in de hal voer je de uitslagen in. Spelers en toeschouwers kijken live mee op hun telefoon via een QR-code.
 
+## Versie 1.3
+
+Nieuw speelschema: 10 rondes van 20 minuten, iedereen speelt 5 wedstrijden. De groep met de laagste banen begint om 14:00, de hoogste groep om 14:20; ze wisselen elkaar af. De ronde van 17:00 speelt zonder baan 5 (banen 1, 2, 3, 4, 6, 7, 9). De finale is om 17:30 op baan 3 (30 minuten): de winnaars van baan 1 en baan 2 uit de ronde van 16:20. Maximaal 64 spelers. Versie 1.2.1 staat bewaard als release.
+
+Ook nieuw in 1.3: de finale heeft een eigen knop (17:30) en om 17:00 is baan 5 niet in gebruik. Losse betaalpagina op kerstpadel.nl/betalen (zonder code): typ je naam en tik op Betaal, dan ga je naar Tikkie. Elke tik gaat naar de volgende seniorlink (maximaal 30 betalingen per Tikkie, beheer waarschuwt als er te weinig links zijn). In beheer bij Betalingen zie je wie op betalen heeft geklikt (Firestore `betaalkliks`, alleen leesbaar voor beheerders). Telefoon: kaart Nu spelen of Volgende wedstrijd bovenaan, slim zoeken op een deel van je naam, uitslag doorgeven met grote knoppen en een samenvatting, betaalbalk alleen bij Eigen wedstrijden. Beheer: compacte tijdknoppen met een gekleurd bolletje, finalisten op het winnaarsscherm voor de finale. Afmelden en vaste invallers werken nu op tijdvolgorde (ronde 4 om 14:40 komt voor ronde 3 om 15:00).
+
+Schakelaar **App dicht / App live** in het B menu van het beheer (twee keer tikken). Zolang de app dicht staat, ziet kerstpadel.nl alleen een welkomstbericht (open op zaterdag 19 december) met een knop naar de betaalpagina. Beheer en kerstpadel.nl/betalen werken altijd. Firestore document `app/opening` (`open: true` of `false`); zonder dat document staat de app dicht. Dit is een scherm, geen beveiliging: de gegevens zelf blijven openbaar leesbaar.
+
+
 ## Versie 1.2
 
 Nieuw: Tikkie links staan los van het toernooi (blijven bij een nieuwe indeling), waarschuwing als er geen links zijn, telefoon app met zwarte kop en drie knoppen onderin (Eigen wedstrijden, Alle wedstrijden, Stand) met de betaalbalk erboven, QR-code linksonder op het scorebord, heer of dame direct uit de Excel, Uitslagen wissen verplaatst naar het B menu. Versies 1.0 en 1.1 staan bewaard als release.
