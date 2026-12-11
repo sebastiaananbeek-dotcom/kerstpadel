@@ -989,6 +989,13 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
 .lotresult .pic{width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16)}
 .lotresult .pic svg{width:1.7rem;height:1.7rem}
 .lotname.win{background:var(--gold);border-color:transparent;color:#fff}
+/* v1.3: spelers toevoegen en verwijderen */
+.dcol{width:84px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.delbtn{padding:4px 10px;min-width:2.4rem;font-size:1.05rem;line-height:1;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.delbtn:hover{border-color:var(--loss);color:var(--loss)}
+.delbtn.arm{background:var(--loss);border-color:var(--loss);color:#fff;font-size:.8rem;font-weight:800}
+.addrow{align-items:center}
 </style>
 </head>
 <body>
@@ -1070,7 +1077,8 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
       <label class="chk"><input type="checkbox" id="higherBetter"> Hoogste getal is de beste rating (laat uit als 0 of 1 de beste is, zoals bij de KNLTB)</label>
     </div>
     <div id="importMsg"></div>
-    <div class="tablebox"><table><thead><tr><th>Plek</th><th>Naam</th><th class="gcol">H / D</th><th>Rating</th></tr></thead><tbody id="playerRows"></tbody></table></div>
+    <div class="tablebox"><table><thead><tr><th>Plek</th><th>Naam</th><th class="gcol">H / D</th><th>Rating</th><th class="dcol"><span class="sr">Verwijderen</span></th></tr></thead><tbody id="playerRows"></tbody></table></div>
+    <div class="row addrow"><button id="addBtn" type="button" class="primary">+ Speler toevoegen</button><span class="note" id="addNote"></span></div>
     <div class="row">
       <label class="chk">Naam toernooi <input class="tname" id="tname" value="Kerstpadel 2026" autocomplete="off"></label>
     </div>
@@ -1493,8 +1501,12 @@ function renderPlayers(){
     <td class="num">${pos.get(String(p.name).trim()) ?? ""}</td>
     <td><input id="pn${i}" data-i="${i}" data-k="full" value="${esc(p.full ?? p.name)}" aria-label="Naam speler ${i+1}">${p.name && p.name !== String(p.full ?? "").trim() ? `<small class="shortnm">In de app: <b>${esc(p.name)}</b></small>` : ""}</td>
     <td class="gcol"><div class="gsel" role="group" aria-label="Heer of dame"><button type="button" data-gi="${i}" data-g="H" aria-pressed="${p.g==="H"}" title="Heer">H</button><button type="button" data-gi="${i}" data-g="D" aria-pressed="${p.g==="D"}" title="Dame">D</button></div></td>
-    <td class="rt"><input id="pr${i}" data-i="${i}" data-k="rating" value="${esc(p.rating)}" inputmode="decimal" aria-label="Rating speler ${i+1}"></td></tr>`).join("")
-    || `<tr><td colspan="4" class="note" style="padding:16px">Nog geen spelers. Upload een bestand of laad de voorbeeldnamen.</td></tr>`;
+    <td class="rt"><input id="pr${i}" data-i="${i}" data-k="rating" value="${esc(p.rating)}" inputmode="decimal" placeholder="rating" aria-label="Rating speler ${i+1}"></td>
+    <td class="dcol"><button type="button" class="delbtn${delArm === i ? " arm" : ""}" data-del="${i}" title="Speler verwijderen" aria-label="${esc(p.full || p.name || "Lege regel")} verwijderen">${delArm === i ? "Zeker?" : "×"}</button></td></tr>`).join("")
+    || `<tr><td colspan="5" class="note" style="padding:16px">Nog geen spelers. Upload een bestand, laad de voorbeeldnamen of voeg spelers toe.</td></tr>`;
+  const named = state.players.filter(p=>String(p.full ?? p.name ?? "").trim()).length;
+  $("addBtn").disabled = named >= MAXP;
+  $("addNote").textContent = named >= MAXP ? `De lijst is vol: maximaal ${MAXP} spelers.` : `Nog ${MAXP - named} plek${MAXP - named === 1 ? "" : "ken"} vrij.${state.ranked ? " Na een wijziging klik je opnieuw op Maak indeling." : ""}`;
   const n = ranked.length, names = new Set(ranked);
   let problem = "";
   if(n < MINP) problem = `${n} spelers, minimaal ${MINP}`;
@@ -1524,6 +1536,28 @@ $("playerRows").addEventListener("input", e=>{
 $("playerRows").addEventListener("click", e=>{
   const b = e.target.closest("[data-gi]"); if(!b) return;
   const p = state.players[+b.dataset.gi]; p.g = p.g === b.dataset.g ? "" : b.dataset.g; state.demo = false; autoSync(); save(); renderPlayers();
+});
+// speler toevoegen: lege regel onderaan, de cursor staat meteen in het naamvak
+var delArm = -1, delArmT = null;
+$("addBtn").onclick = ()=>{
+  const named = state.players.filter(p=>String(p.full ?? p.name ?? "").trim()).length;
+  if(named >= MAXP){ toast(`Maximaal ${MAXP} spelers.`); return; }
+  // staat er onderaan al een lege regel, dan die gebruiken
+  let i = state.players.findIndex(p=>!String(p.full ?? p.name ?? "").trim());
+  if(i < 0){ state.players.push({name: "", full: "", rating: "", g: ""}); i = state.players.length - 1; }
+  state.demo = false; save(); renderPlayers();
+  const el = $("pn" + i); if(el){ el.scrollIntoView({block: "center"}); el.focus(); }
+};
+// speler verwijderen in twee tikken
+$("playerRows").addEventListener("click", e=>{
+  const b = e.target.closest("[data-del]"); if(!b) return;
+  const i = +b.dataset.del, p = state.players[i]; if(!p) return;
+  const empty = !String(p.full ?? p.name ?? "").trim();
+  if(!empty && delArm !== i){ delArm = i; renderPlayers(); clearTimeout(delArmT); delArmT = setTimeout(()=>{ delArm = -1; renderPlayers(); }, 3000); return; }
+  delArm = -1; clearTimeout(delArmT);
+  const nm = p.full || p.name;
+  state.players.splice(i, 1); normalizePlayers(); state.demo = false; autoSync(); save(); renderPlayers();
+  if(!empty) toast(`${nm} is verwijderd.${state.ranked ? " Klik op Maak indeling om de nieuwe lijst te gebruiken." : ""}`, true);
 });
 $("higherBetter").addEventListener("change", e=>{ state.higherBetter = e.target.checked; autoSync(); save(); renderPlayers(); renderBoard(); });
 $("demoBtn").onclick = ()=>{ state.players = demoPlayers(); normalizePlayers(); state.demo = true; autoSync(); save(); renderBoard(); renderPlayers(); $("importMsg").innerHTML=""; };
@@ -2391,7 +2425,7 @@ $("linkSave").onclick = ()=>{
 };
 
 /* ---------- reglement ---------- */
-const DEFAULT_REGLEMENT = "1. Inschrijven en betalen\n\nHet inschrijfgeld is € 25,00 voor senioren en € 12,50 voor junioren. Junior ben je als je op de dag van het toernooi jonger bent dan 20 jaar. Ben je 20 of ouder, dan betaal je het seniortarief.\n\nJe betaalt via de app. Zoek je naam op en tik op **Betaal nu**. Je krijgt dan meteen de juiste Tikkie voor jouw tarief.\n\n2. Indeling\n\nDe eerste indeling gaat op KNLTB rating. De beste spelers beginnen op baan 1. Hebben spelers dezelfde rating, dan beslist de volgorde van het alfabet. Er zijn twee groepen die elkaar afwisselen. De groep met de laagste banen begint om 14:00, de hoogste groep om 14:20.\n\n3. Zo werkt de ladder\n\nIedereen speelt 5 wedstrijden. Meestal heb je na een wedstrijd 20 minuten rust. Win je, dan ga je een baan omhoog. Verlies je, dan ga je een baan omlaag. In de app zie je steeds op welke baan je speelt, hoe laat, met wie en tegen wie. Zoek daarvoor je naam op onder **Wedstrijden**.\n\nStaan er op een baan 2 heren en 2 dames, dan spelen jullie gemengd: in elk team een heer en een dame. De app zorgt ervoor dat je zo min mogelijk twee keer met dezelfde partner speelt.\n\n4. Wedstrijd en uitslag\n\nEen wedstrijd duurt 20 minuten. Alleen de finale duurt 30 minuten. Het gaat om het aantal gewonnen games. Je speelt geen sets, je telt de games gewoon door. Bijvoorbeeld: 7 tegen 5.\n\nBij 40 gelijk speel je gewoon deuce. Je hebt dus twee punten verschil nodig om de game te winnen.\n\nIs de tijd om, dan maak je de game waar je mee bezig bent niet meer af. Het team met de meeste gewonnen games wint. Staat het gelijk als de tijd om is, dan speel je nog één beslissend punt.\n\nNa afloop geef je de uitslag door. Dat kan bij het grote scherm in de hal of in de app op je telefoon. Kies in de app je naam en tik bij je wedstrijd op **Uitslag doorgeven**. De uitslag telt meteen. Klopt een uitslag niet, meld het dan bij de organisatie. Alleen de organisatie kan een uitslag veranderen.\n\n5. POWER UP buddy\n\nSoms klopt het aantal spelers niet precies voor alle banen. Dan vult een POWER UP buddy de lege plek in. Dat is een speler die een extra wedstrijd speelt om het team compleet te maken.\n\n* In de app zie je zo'n wedstrijd aan het roze kader met POWER UP BUDDY erboven.\n* Voor de andere spelers op de baan telt de wedstrijd gewoon mee.\n* Voor de POWER UP buddy zelf telt de extra wedstrijd niet mee. Niet voor de stand en niet voor de prijzen.\n\n6. Afzeggen en blessures\n\nKun je niet komen? Meld het zo snel mogelijk bij de organisatie.\n\nValt een speler uit tijdens het toernooi, bijvoorbeeld door een blessure, dan neemt een POWER UP buddy zijn plek over. De ladder loopt gewoon door. Is er een invaller, dan neemt die de plek op de ladder over.\n\n* Stopt een wedstrijd door een blessure, dan verliest het team dat opgeeft. De games tot dat moment tellen als uitslag.\n* Wedstrijden die al gespeeld zijn, blijven tellen voor de andere spelers.\n* Een speler die is afgemeld, doet niet meer mee voor de prijs beste saldo.\n\n7. Prijzen\n\nEr zijn twee prijzen.\n\n**Kampioenen.** De finale is om 17:30 op baan 3. De winnaars van baan 1 en baan 2 uit de ronde van 16:20 spelen de finale. De app maakt de teams. Het team dat de finale wint, is kampioen van Kerstpadel 2026.\n\n**Beste saldo.** Deze prijs gaat naar de speler met het beste saldo. Bij elke wedstrijd tellen we je gewonnen games min je verloren games. Win je met 6 tegen 3, dan is dat plus 3. Verlies je met 4 tegen 6, dan is dat min 2. Alle wedstrijden bij elkaar opgeteld is je saldo.\n\nOmdat je in de ladder steeds tegen spelers van je eigen niveau speelt, maakt iedereen kans op deze prijs. Ook als je op een lagere baan speelt.\n\nVoor de prijs beste saldo gelden deze regels:\n\n* De kampioenen doen niet mee, zodat deze prijs naar iemand anders gaat.\n* Wedstrijden die je als POWER UP buddy speelt, tellen niet mee.\n* Hebben meerdere spelers hetzelfde saldo, dan wordt de winnaar geloot. De loting doen we na de finale op het grote scherm.\n\nTijdens het toernooi zie je onder **Stand** in de app wie er nu aan kop gaat.\n\n8. Tot slot\n\nBij twijfel of onenigheid beslist de organisatie. Speel sportief en heb een fijne middag.";
+const DEFAULT_REGLEMENT = "1. Inschrijven en betalen\n\nHet inschrijfgeld is € 25,00 voor senioren en € 12,50 voor junioren. Junior ben je als je op de dag van het toernooi jonger bent dan 20 jaar. Ben je 20 of ouder, dan betaal je het seniortarief.\n\nJe betaalt via de app. Zoek je naam op en tik op **Betaal nu**. Je krijgt dan meteen de juiste Tikkie voor jouw tarief.\n\n2. Indeling\n\nDe eerste indeling gaat op KNLTB rating. De beste spelers beginnen op baan 1. Hebben spelers dezelfde rating, dan beslist de volgorde van het alfabet. Er zijn twee groepen die elkaar afwisselen. De groep met de laagste banen begint om 14:00, de hoogste groep om 14:20.\n\n3. Zo werkt de ladder\n\nIedereen speelt 5 wedstrijden. Meestal heb je na een wedstrijd 20 minuten rust. Win je, dan ga je een baan omhoog. Verlies je, dan ga je een baan omlaag. In de app zie je steeds op welke baan je speelt, hoe laat, met wie en tegen wie. Zoek daarvoor je naam op onder **Wedstrijden**.\n\nStaan er op een baan 2 heren en 2 dames, dan spelen jullie gemengd: in elk team een heer en een dame. De app zorgt ervoor dat je zo min mogelijk twee keer met dezelfde partner speelt.\n\n4. Wedstrijd en uitslag\n\nEen wedstrijd duurt 20 minuten. Alleen de finale duurt 30 minuten. Het gaat om het aantal gewonnen games. Je speelt geen sets, je telt de games gewoon door. Bijvoorbeeld: 7 tegen 5.\n\nBij 40 gelijk speel je gewoon deuce. Je hebt dus twee punten verschil nodig om de game te winnen.\n\nIs de tijd om, dan maak je de game waar je mee bezig bent niet meer af. Het team met de meeste gewonnen games wint. Staat het gelijk als de tijd om is, dan speel je nog één beslissend punt.\n\nNa afloop geef je de uitslag door. Dat kan bij het grote scherm in de hal of in de app op je telefoon. Kies in de app je naam en tik bij je wedstrijd op **Uitslag doorgeven**. De uitslag telt meteen. Klopt een uitslag niet, meld het dan bij de organisatie. Alleen de organisatie kan een uitslag veranderen.\n\n5. POWER UP buddy\n\nSoms klopt het aantal spelers niet precies voor alle banen. Dan vult een POWER UP buddy de lege plek in. Dat is een speler die een extra wedstrijd speelt om het team compleet te maken.\n\n* In de app zie je zo'n wedstrijd aan het roze kader met POWER UP BUDDY erboven.\n* Voor de andere spelers op de baan telt de wedstrijd gewoon mee.\n* Voor de POWER UP buddy zelf telt de extra wedstrijd niet mee. Niet voor de stand en niet voor de prijzen.\n\n6. Afzeggen en blessures\n\nKun je niet komen? Meld het zo snel mogelijk bij de organisatie.\n\nValt een speler uit tijdens het toernooi, bijvoorbeeld door een blessure, dan neemt een POWER UP buddy zijn plek over. De ladder loopt gewoon door. Is er een invaller, dan neemt die de plek op de ladder over.\n\n* Stopt een wedstrijd door een blessure, dan verliest het team dat opgeeft. De games tot dat moment tellen als uitslag.\n* Wedstrijden die al gespeeld zijn, blijven tellen voor de andere spelers.\n* Een speler die is afgemeld, doet niet meer mee voor de prijs beste saldo.\n\n7. Prijzen\n\nEr zijn twee prijzen.\n\n**Kampioenen.** De finale is om 17:30 op baan 3. De winnaars van baan 1 en baan 2 uit de ronde van 16:20 spelen de finale. De app maakt de teams. Het team dat de finale wint, is kampioen van Kerstpadel 2026.\n\n**Beste saldo.** Deze prijs gaat naar de speler met het beste saldo. Bij elke wedstrijd tellen we je gewonnen games min je verloren games. Win je met 6 tegen 3, dan is dat plus 3. Verlies je met 4 tegen 6, dan is dat min 2. Alle wedstrijden bij elkaar opgeteld is je saldo.\n\nOmdat je in de ladder steeds tegen spelers van je eigen niveau speelt, maakt iedereen kans op deze prijs. Ook als je op een lagere baan speelt.\n\nVoor de prijs beste saldo gelden deze regels:\n\n* De kampioenen doen niet mee, zodat deze prijs naar iemand anders gaat.\n* Wedstrijden die je als POWER UP buddy speelt, tellen niet mee.\n* Hebben meerdere spelers hetzelfde saldo, dan wordt de winnaar geloot. De loting doen we na de finale op het grote scherm.\n\nTijdens het toernooi zie je onder **Stand** in de app wie er nu aan kop gaat.\n\n8. Je gegevens\n\nWe gaan zuinig om met je gegevens. In de app staan alleen je voornaam en je rating. Heten er meer spelers hetzelfde, dan staat de eerste letter van je achternaam erbij. Verder bewaart de app of je heer of dame bent (voor het gemengd spelen), je uitslagen en of je hebt betaald.\n\nAlle andere gegevens die je bij de inschrijving hebt doorgegeven, gebruiken we niet in de app. Ze staan nergens online en we gebruiken ze ook niet op een andere manier. De enige plek waar je ze nog terugziet, is de appgroep van het toernooi. Daar voegen we je aan toe.\n\n9. Tot slot\n\nBij twijfel of onenigheid beslist de organisatie. Speel sportief en heb een fijne middag.";
 const regText = ()=> (state.regel && state.regel.trim()) ? state.regel : DEFAULT_REGLEMENT;
 // Eenvoudige opmaak: "1. Kop", "* opsomming", **vet**, lege regel = nieuwe alinea.
 function regHtml(t){
@@ -2452,8 +2486,8 @@ function statsList(){
 }
 // Prijs 2: beste saldo (alle gewonnen games min alle verloren games)
 const sal = s => s.won - s.lost;
-function champNames(){ const st = standings(eng()); return st[0] && st[0].pair ? st[0].pair.filter(n=>!isVacant(n,FINAL_R)).map(n=>dn(n,FINAL_R)) : []; }
-function finished(){ const st = standings(eng()); return !!(st[0] && st[0].pair); }
+function champNames(){ if(!state.ranked) return []; const st = standings(eng()); return st[0] && st[0].pair ? st[0].pair.filter(n=>!isVacant(n,FINAL_R)).map(n=>dn(n,FINAL_R)) : []; }
+function finished(){ if(!state.ranked) return false; const st = standings(eng()); return !!(st[0] && st[0].pair); }
 // Geeft {list, top}: top = alle spelers met het hoogste saldo (meer dan 1 = gelijke stand).
 function bestSaldo(){
   const champs = champNames();
