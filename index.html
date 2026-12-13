@@ -996,6 +996,13 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
 .delbtn:hover{border-color:var(--loss);color:var(--loss)}
 .delbtn.arm{background:var(--loss);border-color:var(--loss);color:#fff;font-size:.8rem;font-weight:800}
 .addrow{align-items:center}
+/* v1.3: muziekknop op het welkomscherm */
+.musicbtn{display:inline-flex;align-items:center;gap:10px;margin:2px 0 8px;padding:12px 20px;border-radius:99px;border:2px solid var(--lime);background:transparent;color:var(--lime);font:800 .95rem var(--display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.musicbtn svg{width:20px;height:20px}
+.musicbtn.on{background:var(--lime);color:var(--lime-ink)}
+.musicbtn.on svg{animation:notebob 1s ease-in-out infinite}
+@keyframes notebob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){ .musicbtn.on svg{animation:none} }
 </style>
 </head>
 <body>
@@ -1265,6 +1272,7 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
       <p>Wat leuk dat je er al bent! Nog even geduld: deze pagina gaat open op <b>zaterdag 19 december</b>.</p>
       <p>Vanaf dan zie je hier de eerste indeling: hoe laat je speelt, op welke baan en met wie. Tijdens het toernooi volg je hier ook alle uitslagen en de stand.</p>
       <p class="closedzin">We hebben er heel veel zin in!</p>
+      <button type="button" class="musicbtn" id="musicBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.6A3.5 3.5 0 1 0 11 17.5V8h8V3H9Z" fill="currentColor"/></svg><span>Zet de muziek aan</span></button>
       <a class="closedpay" href="betalen/">Inschrijfgeld alvast betalen</a>
       <p class="gatesign">Groeten,<br><b>Daphne &amp; Sebastiaan</b></p>
     </div>
@@ -2874,9 +2882,28 @@ function applyOpening(v){
   updateClosed();
 }
 let liveArm = false, liveArmT = null;
+// muziek op het welkomscherm: alleen na een tik (browsers spelen nooit vanzelf geluid af)
+const MUSIC_SRC = "muziek.mp3";
+let music = null, musicChecked = false;
+function checkMusic(){
+  if(musicChecked) return; musicChecked = true;
+  fetch(MUSIC_SRC, {method: "HEAD", cache: "no-store"}).then(r=>{ if(r.ok) $("musicBtn").hidden = false; }).catch(()=>{});
+}
+function renderMusicBtn(){
+  const on = !!(music && !music.paused);
+  $("musicBtn").setAttribute("aria-pressed", String(on)); $("musicBtn").classList.toggle("on", on);
+  $("musicBtn").querySelector("span").textContent = on ? "Zet de muziek uit" : "Zet de muziek aan";
+}
+$("musicBtn").addEventListener("click", ()=>{
+  if(!music){ music = new Audio(MUSIC_SRC); music.loop = true; music.volume = .85;
+    music.addEventListener("play", renderMusicBtn); music.addEventListener("pause", renderMusicBtn);
+    music.addEventListener("error", ()=>{ toast("De muziek kon niet worden geladen."); $("musicBtn").hidden = true; }); }
+  if(music.paused) music.play().catch(()=>toast("Tik nog een keer om de muziek te starten.")); else music.pause();
+});
 function updateClosed(){
   if(MODE === "admin"){ renderLiveSw(); return; }
   const shut = !PAYPAGE && !appOpen;
+  if(shut) checkMusic(); else if(music && !music.paused) music.pause();
   if(shut && !$("closedLogo").children.length){ const lg = document.querySelector(".lhead .pcb-logo"); if(lg) $("closedLogo").appendChild(lg.cloneNode(true)); }
   $("closedScr").hidden = !shut; document.documentElement.classList.toggle("closed", shut);
   if(shut) $("gate").hidden = true; else updateGate();
