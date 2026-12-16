@@ -1003,6 +1003,14 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
 .musicbtn.on svg{animation:notebob 1s ease-in-out infinite}
 @keyframes notebob{50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){ .musicbtn.on svg{animation:none} }
+/* v1.3: pop-up nog niet betaald */
+#payPop{z-index:120}
+.paypop{text-align:center;align-items:center;gap:14px;padding:24px 20px}
+.paypop .kicker{color:var(--lime)}
+.paypop p{margin:0;line-height:1.5;color:#e8e5d4}
+.paypop .ppbtn{width:100%}
+.paypop .ppsec{width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--fg);font:800 .95rem var(--display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.paypop .ppsec:hover{border-color:var(--lime)}
 </style>
 </head>
 <body>
@@ -1332,6 +1340,15 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
 
 </section>
 
+<div class="overlay dim" id="payPop" hidden>
+  <div class="repbox paypop" role="dialog" aria-modal="true" aria-labelledby="payPopTitle">
+    <div class="kicker" id="payPopWho"></div>
+    <h2 id="payPopTitle">Nog niet betaald<span class="dot">?</span></h2>
+    <p>Het lijkt erop dat je nog niet hebt betaald. Tik op de knop om je inschrijfgeld te betalen met Tikkie.</p>
+    <button type="button" class="ppbtn" id="payPopGo">Betaal nu</button>
+    <button type="button" class="ppsec" id="payPopDone">Ik heb al betaald, ga naar de app</button>
+  </div>
+</div>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script>
@@ -2605,6 +2622,18 @@ function selectedPlayer(){
   return q && state.ranked ? state.ranked.find(n=>n.toLowerCase() === q) || null : null;
 }
 function linkFor(me){ return payOf(me).tarief === "junior" ? (state.jlink ? [state.jlink] : []) : (state.links || []); }
+// Eenmalige pop-up: kies je je naam en heb je nog niet betaald, dan vragen we het een keer (per naam, per telefoon).
+function maybePayPopup(me){
+  if(MODE !== "live" || PAYPAGE || !me) return;
+  if(document.documentElement.classList.contains("closed") || !$("gate").hidden || !$("repBox").hidden || !$("payPop").hidden) return;
+  lui.payPop = lui.payPop || {};
+  if(lui.payPop[me] || (lui.payTap && lui.payTap[me])) return;
+  const p = payOf(me), links = linkFor(me); if(p.betaald || !links.length) return;
+  lui.payPop[me] = Date.now(); lsave();
+  $("payPopWho").textContent = me;
+  $("payPop").hidden = false; setTimeout(()=>$("payPopGo").focus(), 50);
+}
+function closePayPop(){ $("payPop").hidden = true; }
 function renderPayBanner(){
   const bn = $("payBanner"), me = selectedPlayer();
   if(!me || lui.view !== "me"){ bn.hidden = true; return; }
@@ -2613,6 +2642,7 @@ function renderPayBanner(){
   const links = linkFor(me);
   if(!links.length){ bn.hidden = true; return; }
   bn.hidden = false; bn.classList.remove("thanks");
+  maybePayPopup(me);
   bn.querySelector("b").innerHTML = 'Vergeet niet te betalen<span class="dot">.</span>';
   bn.querySelector(".pbtxt > span").textContent = me;
   $("payNow").hidden = false; $("payNow").textContent = "Betaal nu"; bn.classList.remove("mini");
@@ -2640,6 +2670,10 @@ async function payNow(){
   location.href = links[n % links.length];
 }
 $("payNow").addEventListener("click", payNow);
+$("payPopGo").addEventListener("click", async ()=>{ const b = $("payPopGo"); b.disabled = true; await payNow(); b.disabled = false; closePayPop(); });
+$("payPopDone").addEventListener("click", closePayPop);
+$("payPop").addEventListener("click", ev=>{ if(ev.target === $("payPop")) closePayPop(); });
+document.addEventListener("keydown", ev=>{ if(ev.key === "Escape" && !$("payPop").hidden) closePayPop(); });
 // Klik op betalen bewaren, zodat de beheerder ziet wie waarschijnlijk al betaald heeft. Nooit langer dan 2,5 seconde wachten.
 function localClicks(){ try{ return JSON.parse(localStorage.getItem("padel-klikken")) || {}; }catch(e){ return {}; } }
 async function recordClick(me){
