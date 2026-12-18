@@ -1033,6 +1033,19 @@ html.fit .court.vert .tag{font-size:1.05rem}
 .nxtlv{display:inline-block;margin-left:8px;font-size:.78rem;font-weight:800;color:var(--lime)}
 .lnext .lvi{font-size:.6em;vertical-align:.25em}
 .lnext.now .lvi{background:#fff;color:var(--orange,#E56F0A)}
+/* v1.3: level kader in eigen wedstrijden */
+.lmeitem,.lmeitem.pu,.lmeitem.hasrep,.lmeitem.pu.hasrep{grid-template-columns:4.2rem 1fr auto}
+.lmeitem .rgt{display:flex;align-items:center;gap:8px;align-self:center;padding:8px 9px 0 0}
+.lmeitem.hasrep .rgt{flex-direction:column;align-items:stretch;gap:12px}
+.lmeitem.hasrep .lvbox{align-self:center}
+.lvbox{position:relative;min-width:54px;padding:5px 6px 6px;border:2px solid var(--orange,#E56F0A);border-radius:10px;text-align:center;line-height:1}
+.lvbox span{display:block;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lvbox b{display:block;font-family:var(--display);font-weight:900;font-size:1.55rem;margin-top:3px;color:var(--orange,#E56F0A)}
+.lvbox i{position:absolute;top:-10px;right:-10px;width:19px;height:19px;border-radius:50%;font-style:normal;font-weight:900;font-size:.78rem;line-height:19px;box-shadow:0 0 0 2px var(--panel);color:#fff}
+.lvbox.up{border-color:#2fb457;background:rgba(47,180,87,.12)} .lvbox.up b{color:#3fd06a} .lvbox.up i{background:#2fb457}
+.lvbox.down{border-color:var(--loss);background:rgba(214,60,47,.12)} .lvbox.down b{color:#ff6b5e} .lvbox.down i{background:var(--loss)}
+.lvbox.bud{border-color:var(--pu)} .lvbox.bud b{color:var(--pu)}
+@media (max-width:350px){.lvbox{min-width:46px}.lvbox b{font-size:1.3rem}.lmeitem .res{font-size:.7rem;letter-spacing:.03em}}
 </style>
 </head>
 <body>
@@ -2865,7 +2878,7 @@ function renderMe(e){
       const puGame = [...g.A, ...g.B].some(n=>isVacant(n, r));
       const canReport = full && !x && state.ranked && canReportNow(r, c);
       const btn = canReport ? `<button type="button" class="lrep" data-rr="${r}" data-rc="${c}" data-rt="${t}">Uitslag<br>doorgeven</button>` : "";
-      rows.push({r, c, t, done: !!x, win: x === t, buddy: isVacant(g[t][i], r), full: !!full, mate, opp, html: `<div class="lmeitem${puGame?" pu":""}${btn?" hasrep":""}">${puGame?`<div class="pubar">Power up buddy</div>`:""}<div class="tm">${timeOf(r, c)}<small>Baan ${phys(c, r)}</small><small class="tmlv">Level ${c}${isFinal(r,c)?" · Finale":""}</small></div><div class="det">Met <b>${nm(mate)}</b>${isGhost(mate)?" (power up buddy)":""}<br>Tegen ${nm(opp[0])} en ${nm(opp[1])}<br>${res}<!--NXT--></div>${btn}</div>`});
+      rows.push({r, c, t, done: !!x, win: x === t, buddy: isVacant(g[t][i], r), full: !!full, mate, opp, html: `<div class="lmeitem${puGame?" pu":""}${btn?" hasrep":""}">${puGame?`<div class="pubar">Power up buddy</div>`:""}<div class="tm">${timeOf(r, c)}<small>Baan ${phys(c, r)}</small>${isFinal(r,c)?`<small class="tmlv">Finale</small>`:""}</div><div class="det">Met <b>${nm(mate)}</b>${isGhost(mate)?" (power up buddy)":""}<br>Tegen ${nm(opp[0])} en ${nm(opp[1])}<br>${res}</div><div class="rgt"><!--LV-->${btn}</div></div>`});
     }
   }
   const found = rows.length;
@@ -2874,10 +2887,13 @@ function renderMe(e){
   if(outMe) rows.push({r: 99, html: `<p class="lout">Afgemeld vanaf ${TIMES[outMe.from]}${outMe.reden ? ` (${esc(outMe.reden)})` : ""}. Een POWER UP buddy neemt je plek over. Beterschap!</p>`});
   rows.sort((x,y)=>(x.r===99?99:slotIdx(x.r))-(y.r===99?99:slotIdx(y.r)));
   // na een uitslag: naar welk level ga je (de eerstvolgende eigen wedstrijd, buddy wedstrijden tellen niet)
-  rows.forEach((x, k)=>{ if(x.r === 99 || !x.done || x.buddy) return;
-    const nx = rows.slice(k+1).find(y=>y.r !== 99 && !y.buddy); if(!nx) return;
-    const dir = nx.c < x.c ? "↑" : nx.c > x.c ? "↓" : "=";
-    x.html = x.html.replace("<!--NXT-->", `<span class="nxtlv">${dir} naar level ${nx.c}</span>`); });
+  // level in een kader: groen omhoog, rood omlaag ten opzichte van je vorige eigen wedstrijd (buddy wedstrijden tellen niet)
+  let prevLv = null;
+  rows.forEach(x=>{ if(x.r === 99) return;
+    let cls = "", ar = "";
+    if(x.buddy) cls = " bud";
+    else { if(prevLv !== null && x.c !== prevLv){ cls = x.c < prevLv ? " up" : " down"; ar = `<i>${x.c < prevLv ? "↑" : "↓"}</i>`; } prevLv = x.c; }
+    x.html = x.html.replace("<!--LV-->", `<div class="lvbox${cls}" aria-label="Level ${x.c}"><span>Level</span><b>${x.c}</b>${ar}</div>`); });
   if(!found && !realName){
     const sug = sugMatches(q.toLowerCase()).slice(0, 8);
     box.innerHTML = sug.length ? `<div class="lsug"><span>Bedoel je</span>${sug.map(n=>`<button type="button" data-sug="${esc(n)}">${pn(n)}</button>`).join("")}</div>`
