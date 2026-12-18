@@ -1022,6 +1022,17 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
 @media (max-width:1100px){ .prizes{grid-template-columns:1fr} }
 .lchamp.l3{background:var(--orange,#E56F0A);color:#fff;margin-top:10px}
 .lchamp.l3 span{color:#fff;opacity:.9}
+/* v1.3: levels */
+.lvi{display:inline-block;font-style:normal;margin-left:.45em;padding:0 .4em;border-radius:3px;background:var(--orange,#E56F0A);color:#fff;font-size:.82em;line-height:1.35;vertical-align:.06em;letter-spacing:.02em}
+.court .tag{white-space:nowrap;max-width:calc(100% - 12px)}
+.court .tag .lvi{margin-left:.45em}
+.court.vert .tag{font-size:.85rem;padding:2px 7px}
+html.fit .court.vert .tag{font-size:1.05rem}
+.lcourt header .lv{margin-left:auto;font-size:.78rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:var(--orange,#E56F0A);color:#fff}
+.tm .tmlv{display:block;margin-top:2px;color:var(--orange,#E56F0A) !important;font-weight:800}
+.nxtlv{display:inline-block;margin-left:8px;font-size:.78rem;font-weight:800;color:var(--lime)}
+.lnext .lvi{font-size:.6em;vertical-align:.25em}
+.lnext.now .lvi{background:#fff;color:var(--orange,#E56F0A)}
 </style>
 </head>
 <body>
@@ -1076,7 +1087,7 @@ html.closed .lhead, html.closed .lsearch, html.closed .lbottom, html.closed #lGa
     <div>
       <div class="kicker">Ladder toernooi · Book. Play. Repeat.</div>
       <h1><span class="tnameText">Kerstpadel 2026</span><span class="dot">.</span></h1>
-      <p class="sub">Winnen is een baan omhoog, verliezen een baan omlaag. Op je nieuwe baan speel je tegen je vorige partner.</p>
+      <p class="sub">Winnen is een level omhoog, verliezen een level omlaag. Level 1 is het hoogste. Op je nieuwe level speel je tegen je vorige partner.</p>
     </div>
   </div>
 
@@ -1833,10 +1844,10 @@ function renderPlan(e, v){
   const byPhys = {}; levels.forEach(c=>byPhys[phys(c, r)] = c);
   const prevCourt = p => { for(let x=r-1; x>=1; x--) for(const c of courtsOf(x)){ const g=e.game(x,c); if(g && (g.A.includes(p)||g.B.includes(p))) return {x, c}; } return null; };
   const slot = (p,c,from)=>{
-    if(!p){ const [xx,cc,t] = from; return `<div class="slot pending">${t==="W"?"Winnaar":"Verliezer"} baan ${phys(cc, xx)}<small>${timeOf(xx, cc)}</small></div>`; }
+    if(!p){ const [xx,cc,t] = from; return `<div class="slot pending">${t==="W"?"Winnaar":"Verliezer"} level ${cc}<small>${timeOf(xx, cc)} · baan ${phys(cc, xx)}</small></div>`; }
     if(isVacant(p, r)) return `<div class="slot buddy">${pn(dn(p,r))}<small>power up buddy${isOut(p,r)?` · voor ${esc(p)}`:""}</small></div>`;
     const pv = prevCourt(p), pc = pv ? pv.c : null; let tag = "";
-    if(pc){ const cls = pc>c ? "up" : pc<c ? "down" : "same"; tag = `<small class="${cls}">${pc>c?"↑":pc<c?"↓":"="} van baan ${phys(pc, pv.x)}</small>`; }
+    if(pc){ const cls = pc>c ? "up" : pc<c ? "down" : "same"; tag = `<small class="${cls}">${pc>c?"↑":pc<c?"↓":"="} van level ${pc}</small>`; }
     const shown = dn(p, r);
     if(shown !== p) tag = `<small class="sub">invaller</small>`;
     return `<div class="slot">${pn(shown)}${tag}</div>`;
@@ -1847,7 +1858,7 @@ function renderPlan(e, v){
     if(b===8) return `<div class="court single" style="grid-area:b8"><span class="tag">Baan 8</span><div class="turf"><div class="lines"><div class="empty">Single · niet in gebruik</div></div></div></div>`;
     const c = byPhys[b];
     if(!c) return `<div class="court free${vert}" style="grid-area:b${b}"><span class="tag">Baan ${b}</span><div class="turf"><div class="lines"><div class="empty freeplay"><b>Baan vrij</b><span>Vrijspelen voor wie zin heeft</span></div></div></div></div>`;
-    const tag = isFinal(r,c) ? `<span class="tag">Baan ${FINAL_COURT} · ${hhmm(FINAL_START)}</span>` : `<span class="tag">Baan ${b}</span><span class="lvl">niveau ${c}</span>`;
+    const tag = isFinal(r,c) ? `<span class="tag">Baan ${FINAL_COURT} · ${hhmm(FINAL_START)}<i class="lvi">Level 1</i></span>` : `<span class="tag">Baan ${b}<i class="lvi">Level ${c}</i></span>`;
     const g = e.game(r,c), x = g ? e.res(r,c) : null, gm = x ? gamesOf(r,c) : null;
     const pgAll = e.partial(r,c), pu = [...pgAll.A,...pgAll.B].some(n=>isVacant(n, r));
     let inner;
@@ -1893,7 +1904,7 @@ function finPreview(){
   const g = eng().game(FINAL_R, 1);
   if(!g) return `<span class="tbd">Finalisten bekend om ${hhmm(endSec(7))}</span>`;
   const pair = ps => ps.map(n=>pn(dn(n, FINAL_R))).join(" &amp; ");
-  return `<span class="finpre"><small>Finale ${hhmm(FINAL_START)} · baan ${FINAL_COURT}</small><span>${pair(g.A)}</span><em>tegen</em><span>${pair(g.B)}</span></span>`;
+  return `<span class="finpre"><small>Finale ${hhmm(FINAL_START)} · baan ${FINAL_COURT} · level 1</small><span>${pair(g.A)}</span><em>tegen</em><span>${pair(g.B)}</span></span>`;
 }
 const ICON_CUP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a5 5 0 0 1-4.2 4.9A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1a5 5 0 0 1-2.8-3A5 5 0 0 1 4 8V5h3V3Zm0 4H6v1a3 3 0 0 0 1.4 2.5A5 5 0 0 1 7 9V7Zm10 0v2a5 5 0 0 1-.4 1.5A3 3 0 0 0 18 8V7h-1Z" fill="currentColor"/></svg>`;
 const ICON_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" fill="currentColor"/></svg>`;
@@ -1929,10 +1940,10 @@ function prizeChamp(e, w){
       <div class="psub">Winnaars van de finale${score ? ` · ${score}` : ""}${lose ? ` tegen ${lose.map(n=>pn(dn(n, FINAL_R))).join(" &amp; ")}` : ""}</div></article>`;
   }
   const g = e.game(FINAL_R, 1);
-  if(g) return `<article class="prize p1 pre">${head}<div class="pfin">Finale ${hhmm(FINAL_START)} · baan ${FINAL_COURT}</div>
+  if(g) return `<article class="prize p1 pre">${head}<div class="pfin">Finale ${hhmm(FINAL_START)} · baan ${FINAL_COURT} · level 1</div>
       <div class="pnames small">${g.A.map(n=>pn(dn(n, FINAL_R))).join(" &amp; ")}<span class="vs">tegen</span>${g.B.map(n=>pn(dn(n, FINAL_R))).join(" &amp; ")}</div>
       <div class="psub">Wie deze wedstrijd wint, is kampioen</div></article>`;
-  return `<article class="prize p1 pre">${head}<div class="pnames tbd2">Nog even spannend</div><div class="psub">De finalisten zijn bekend om ${hhmm(endSec(7))}: de winnaars van baan 1 en baan 2</div></article>`;
+  return `<article class="prize p1 pre">${head}<div class="pnames tbd2">Nog even spannend</div><div class="psub">De finalisten zijn bekend om ${hhmm(endSec(7))}: de winnaars van level 1 en level 2</div></article>`;
 }
 // Prijs 2: beste saldo (gewonnen min verloren games), zonder de kampioenen. Bij gelijke stand een loting.
 function prizeSaldo(){
@@ -2344,7 +2355,7 @@ function openScore(r, c, clicked){
   const e = eng(), g = e.game(r,c); if(!g) return;
   const pg = gamesOf(r,c);
   sd = {r, c};
-  $("sdTitle").textContent = `Baan ${phys(c, r)} · ${timeOf(r, c)}${isFinal(r,c) ? " · finale" : ""}`;
+  $("sdTitle").textContent = `Baan ${phys(c, r)} · Level ${c} · ${timeOf(r, c)}${isFinal(r,c) ? " · finale" : ""}`;
   $("sdANames").innerHTML = g.A.map(n=>pn(dn(n,r))).join(" &amp; ");
   $("sdBNames").innerHTML = g.B.map(n=>pn(dn(n,r))).join(" &amp; ");
   $("sdIA").value = pg ? pg.a : ""; $("sdIB").value = pg ? pg.b : "";
@@ -2482,7 +2493,7 @@ $("linkSave").onclick = ()=>{
 };
 
 /* ---------- reglement ---------- */
-const DEFAULT_REGLEMENT = "1. Inschrijven en betalen\n\nHet inschrijfgeld is € 25,00 voor senioren en € 12,50 voor junioren. Junior ben je als je op de dag van het toernooi jonger bent dan 20 jaar. Ben je 20 of ouder, dan betaal je het seniortarief.\n\nJe betaalt via de app. Zoek je naam op en tik op **Betaal nu**. Je krijgt dan meteen de juiste Tikkie voor jouw tarief.\n\n2. Indeling\n\nDe eerste indeling gaat op KNLTB rating. De beste spelers beginnen op baan 1. Hebben spelers dezelfde rating, dan beslist de volgorde van het alfabet. Er zijn twee groepen die elkaar afwisselen. De groep met de laagste banen begint om 14:00, de hoogste groep om 14:20.\n\n3. Zo werkt de ladder\n\nIedereen speelt 5 wedstrijden. Meestal heb je na een wedstrijd 20 minuten rust. Win je, dan ga je een baan omhoog. Verlies je, dan ga je een baan omlaag. In de app zie je steeds op welke baan je speelt, hoe laat, met wie en tegen wie. Zoek daarvoor je naam op onder **Wedstrijden**.\n\nStaan er op een baan 2 heren en 2 dames, dan spelen jullie gemengd: in elk team een heer en een dame. De app zorgt ervoor dat je zo min mogelijk twee keer met dezelfde partner speelt.\n\n4. Wedstrijd en uitslag\n\nEen wedstrijd duurt 20 minuten. Alleen de finale duurt 30 minuten. Het gaat om het aantal gewonnen games. Je speelt geen sets, je telt de games gewoon door. Bijvoorbeeld: 7 tegen 5.\n\nBij 40 gelijk speel je gewoon deuce. Je hebt dus twee punten verschil nodig om de game te winnen.\n\nIs de tijd om, dan maak je de game waar je mee bezig bent niet meer af. Het team met de meeste gewonnen games wint. Staat het gelijk als de tijd om is, dan speel je nog één beslissend punt.\n\nNa afloop geef je de uitslag door. Dat kan bij het grote scherm in de hal of in de app op je telefoon. Kies in de app je naam en tik bij je wedstrijd op **Uitslag doorgeven**. De uitslag telt meteen. Klopt een uitslag niet, meld het dan bij de organisatie. Alleen de organisatie kan een uitslag veranderen.\n\n5. POWER UP buddy\n\nSoms klopt het aantal spelers niet precies voor alle banen. Dan vult een POWER UP buddy de lege plek in. Dat is een speler die een extra wedstrijd speelt om het team compleet te maken.\n\n* In de app zie je zo'n wedstrijd aan het roze kader met POWER UP BUDDY erboven.\n* Voor de andere spelers op de baan telt de wedstrijd gewoon mee.\n* Voor de POWER UP buddy zelf telt de extra wedstrijd niet mee. Niet voor de stand en niet voor de prijzen.\n\n6. Afzeggen en blessures\n\nKun je niet komen? Meld het zo snel mogelijk bij de organisatie.\n\nValt een speler uit tijdens het toernooi, bijvoorbeeld door een blessure, dan neemt een POWER UP buddy zijn plek over. De ladder loopt gewoon door. Is er een invaller, dan neemt die de plek op de ladder over.\n\n* Stopt een wedstrijd door een blessure, dan verliest het team dat opgeeft. De games tot dat moment tellen als uitslag.\n* Wedstrijden die al gespeeld zijn, blijven tellen voor de andere spelers.\n* Een speler die is afgemeld, doet niet meer mee voor de prijs beste saldo.\n\n7. Prijzen\n\nEr zijn drie prijzen.\n\n**Kampioenen.** De finale is om 17:30 op baan 3. De winnaars van baan 1 en baan 2 uit de ronde van 16:20 spelen de finale. De app maakt de teams. Het team dat de finale wint, is kampioen van Kerstpadel 2026.\n\n**Beste saldo.** Deze prijs gaat naar de speler met het beste saldo. Bij elke wedstrijd tellen we je gewonnen games min je verloren games. Win je met 6 tegen 3, dan is dat plus 3. Verlies je met 4 tegen 6, dan is dat min 2. Alle wedstrijden bij elkaar opgeteld is je saldo.\n\nOmdat je in de ladder steeds tegen spelers van je eigen niveau speelt, maakt iedereen kans op deze prijs. Ook als je op een lagere baan speelt.\n\nVoor de prijs beste saldo gelden deze regels:\n\n* De kampioenen doen niet mee, zodat deze prijs naar iemand anders gaat.\n* Wedstrijden die je als POWER UP buddy speelt, tellen niet mee.\n* Hebben meerdere spelers hetzelfde saldo, dan wordt de winnaar geloot. De loting doen we na de finale op het grote scherm.\n\n**Glazenwassersprijs.** Dit is onze aanmoedigingsprijs. Hij gaat naar de speler met het laagste saldo na de finale. De kampioenen en spelers die zijn afgemeld doen niet mee, en wedstrijden als POWER UP buddy tellen niet mee. Is het saldo gelijk, dan wint wie de minste games heeft gewonnen. Is dat ook gelijk, dan delen jullie de prijs.\n\nTijdens het toernooi zie je onder **Stand** in de app wie er nu aan kop gaat.\n\n8. Je gegevens\n\nWe gaan zuinig om met je gegevens. In de app staan alleen je voornaam en je rating. Heten er meer spelers hetzelfde, dan staat de eerste letter van je achternaam erbij. Verder bewaart de app of je heer of dame bent (voor het gemengd spelen), je uitslagen en of je hebt betaald.\n\nAlle andere gegevens die je bij de inschrijving hebt doorgegeven, gebruiken we niet in de app. Ze staan nergens online en we gebruiken ze ook niet op een andere manier. De enige plek waar je ze nog terugziet, is de appgroep van het toernooi. Daar voegen we je aan toe.\n\n9. Tot slot\n\nBij twijfel of onenigheid beslist de organisatie. Speel sportief en heb een fijne middag.";
+const DEFAULT_REGLEMENT = "1. Inschrijven en betalen\n\nHet inschrijfgeld is € 25,00 voor senioren en € 12,50 voor junioren. Junior ben je als je op de dag van het toernooi jonger bent dan 20 jaar. Ben je 20 of ouder, dan betaal je het seniortarief.\n\nJe betaalt via de app. Zoek je naam op en tik op **Betaal nu**. Je krijgt dan meteen de juiste Tikkie voor jouw tarief.\n\n2. Indeling\n\nDe eerste indeling gaat op KNLTB rating. De beste spelers beginnen op level 1. Hebben spelers dezelfde rating, dan beslist de volgorde van het alfabet. Er zijn twee groepen die elkaar afwisselen. De groep met de laagste banen begint om 14:00, de hoogste groep om 14:20.\n\n3. Zo werkt de ladder\n\nIedereen speelt 5 wedstrijden. Meestal heb je na een wedstrijd 20 minuten rust. Elke wedstrijd heeft een level. Level 1 is het hoogste, het laagste level hangt af van het aantal spelers (bij 64 spelers level 16). Win je, dan ga je een level omhoog. Verlies je, dan ga je een level omlaag. Het baannummer zegt alleen op welke baan je speelt. In de app zie je steeds op welke baan je speelt, hoe laat, met wie en tegen wie. Zoek daarvoor je naam op onder **Wedstrijden**.\n\nStaan er op een baan 2 heren en 2 dames, dan spelen jullie gemengd: in elk team een heer en een dame. De app zorgt ervoor dat je zo min mogelijk twee keer met dezelfde partner speelt.\n\n4. Wedstrijd en uitslag\n\nEen wedstrijd duurt 20 minuten. Alleen de finale duurt 30 minuten. Het gaat om het aantal gewonnen games. Je speelt geen sets, je telt de games gewoon door. Bijvoorbeeld: 7 tegen 5.\n\nBij 40 gelijk speel je gewoon deuce. Je hebt dus twee punten verschil nodig om de game te winnen.\n\nIs de tijd om, dan maak je de game waar je mee bezig bent niet meer af. Het team met de meeste gewonnen games wint. Staat het gelijk als de tijd om is, dan speel je nog één beslissend punt.\n\nNa afloop geef je de uitslag door. Dat kan bij het grote scherm in de hal of in de app op je telefoon. Kies in de app je naam en tik bij je wedstrijd op **Uitslag doorgeven**. De uitslag telt meteen. Klopt een uitslag niet, meld het dan bij de organisatie. Alleen de organisatie kan een uitslag veranderen.\n\n5. POWER UP buddy\n\nSoms klopt het aantal spelers niet precies voor alle banen. Dan vult een POWER UP buddy de lege plek in. Dat is een speler die een extra wedstrijd speelt om het team compleet te maken.\n\n* In de app zie je zo'n wedstrijd aan het roze kader met POWER UP BUDDY erboven.\n* Voor de andere spelers op de baan telt de wedstrijd gewoon mee.\n* Voor de POWER UP buddy zelf telt de extra wedstrijd niet mee. Niet voor de stand en niet voor de prijzen.\n\n6. Afzeggen en blessures\n\nKun je niet komen? Meld het zo snel mogelijk bij de organisatie.\n\nValt een speler uit tijdens het toernooi, bijvoorbeeld door een blessure, dan neemt een POWER UP buddy zijn plek over. De ladder loopt gewoon door. Is er een invaller, dan neemt die de plek op de ladder over.\n\n* Stopt een wedstrijd door een blessure, dan verliest het team dat opgeeft. De games tot dat moment tellen als uitslag.\n* Wedstrijden die al gespeeld zijn, blijven tellen voor de andere spelers.\n* Een speler die is afgemeld, doet niet meer mee voor de prijs beste saldo.\n\n7. Prijzen\n\nEr zijn drie prijzen.\n\n**Kampioenen.** De finale is om 17:30 op baan 3. De winnaars van level 1 en level 2 uit de ronde van 16:20 spelen de finale. De app maakt de teams. Het team dat de finale wint, is kampioen van Kerstpadel 2026.\n\n**Beste saldo.** Deze prijs gaat naar de speler met het beste saldo. Bij elke wedstrijd tellen we je gewonnen games min je verloren games. Win je met 6 tegen 3, dan is dat plus 3. Verlies je met 4 tegen 6, dan is dat min 2. Alle wedstrijden bij elkaar opgeteld is je saldo.\n\nOmdat je in de ladder steeds tegen spelers van je eigen niveau speelt, maakt iedereen kans op deze prijs. Ook als je op een lagere baan speelt.\n\nVoor de prijs beste saldo gelden deze regels:\n\n* De kampioenen doen niet mee, zodat deze prijs naar iemand anders gaat.\n* Wedstrijden die je als POWER UP buddy speelt, tellen niet mee.\n* Hebben meerdere spelers hetzelfde saldo, dan wordt de winnaar geloot. De loting doen we na de finale op het grote scherm.\n\n**Glazenwassersprijs.** Dit is onze aanmoedigingsprijs. Hij gaat naar de speler met het laagste saldo na de finale. De kampioenen en spelers die zijn afgemeld doen niet mee, en wedstrijden als POWER UP buddy tellen niet mee. Is het saldo gelijk, dan wint wie de minste games heeft gewonnen. Is dat ook gelijk, dan delen jullie de prijs.\n\nTijdens het toernooi zie je onder **Stand** in de app wie er nu aan kop gaat.\n\n8. Je gegevens\n\nWe gaan zuinig om met je gegevens. In de app staan alleen je voornaam en je rating. Heten er meer spelers hetzelfde, dan staat de eerste letter van je achternaam erbij. Verder bewaart de app of je heer of dame bent (voor het gemengd spelen), je uitslagen en of je hebt betaald.\n\nAlle andere gegevens die je bij de inschrijving hebt doorgegeven, gebruiken we niet in de app. Ze staan nergens online en we gebruiken ze ook niet op een andere manier. De enige plek waar je ze nog terugziet, is de appgroep van het toernooi. Daar voegen we je aan toe.\n\n9. Tot slot\n\nBij twijfel of onenigheid beslist de organisatie. Speel sportief en heb een fijne middag.";
 const regText = ()=> (state.regel && state.regel.trim()) ? state.regel : DEFAULT_REGLEMENT;
 // Eenvoudige opmaak: "1. Kop", "* opsomming", **vet**, lege regel = nieuwe alinea.
 function regHtml(t){
@@ -2811,7 +2822,7 @@ function renderLiveInner(){
   const levels = vLevels(v);
   const items = levels.map(c=>({c, b: phys(c, r)})).sort((x,y)=>(isFinal(r,x.c)?-1:x.b)-(isFinal(r,y.c)?-1:y.b));
   const nameHtml = (n, from) => {
-    if(!n){ const [xx,cc,t] = from; return `<span class="pend">${t==="W"?"Winnaar":"Verliezer"} baan ${phys(cc, xx)} (${timeOf(xx, cc)})</span>`; }
+    if(!n){ const [xx,cc,t] = from; return `<span class="pend">${t==="W"?"Winnaar":"Verliezer"} level ${cc} (${timeOf(xx, cc)})</span>`; }
     const s = dn(n, r);
     if(isVacant(n, r)) return `<span class="bud">${pn(s)} <small>power up buddy</small></span>`;
     return `<span class="${myMatch(q,n,r)?"me":""}">${pn(s)}${s!==n?" <small>invaller</small>":""}</span>`;
@@ -2824,7 +2835,7 @@ function renderLiveInner(){
       const cls = x ? (x===t ? "win" : "lose") : "";
       const sc = gm ? (t==="A" ? gm.a : gm.b) : (x ? (x===t ? "W" : "V") : "");
       return `<div class="lteam ${cls}"><div class="nm">${nameHtml(ps[0], sr[0])}${nameHtml(ps[1], sr[1])}</div><div class="sc">${sc}</div></div>`; };
-    return `<article class="lcourt${fin?" final":""}${F?" solo":""}${pu?" powerup":""}">${pu?`<div class="pubar">Power up buddy</div>`:""}<header><b>Baan ${b}${fin&&!F?` · ${hhmm(FINAL_START)}`:""}</b>${fin?`<span class="fl fin">Finale</span>`:""}${F?"":`<span class="lv">niveau ${c}</span>`}</header>${team("A")}<div class="lvs">tegen</div>${team("B")}</article>`;
+    return `<article class="lcourt${fin?" final":""}${F?" solo":""}${pu?" powerup":""}">${pu?`<div class="pubar">Power up buddy</div>`:""}<header><b>Baan ${b}${fin&&!F?` · ${hhmm(FINAL_START)}`:""}</b>${fin?`<span class="fl fin">Finale</span>`:""}<span class="lv">Level ${c}</span></header>${team("A")}<div class="lvs">tegen</div>${team("B")}</article>`;
   }).join("");
   const used = new Set(items.map(i=>i.b));
   (F ? [] : [1,2,3,4,5,6,7,9]).filter(b=>!used.has(b) && !(b===5 && r===FINAL_R)).forEach(b=>{ html += `<article class="lcourt"><header><b>Baan ${b}</b></header><div class="lfree"><b>Baan vrij</b>Vrijspelen voor wie zin heeft</div></article>`; });
@@ -2837,7 +2848,7 @@ function renderLiveInner(){
     + (()=>{ const g = glazenwasser(); return g ? `<div class="lchamp l3"><span>Glazenwassersprijs</span><b>${g.who.map(x=>pn(x.name)).join(" &amp; ")}</b><small>aanmoedigingsprijs · saldo ${saldo(g.who[0])}</small></div>` : ""; })()
     + `<div class="lstand"><table><thead><tr><th>#</th><th>Speler</th><th class="n">Wed.</th><th class="n">Games</th><th class="n">Saldo</th></tr></thead><tbody>`
     + list.map((s,i)=>`<tr class="${q && s.name.toLowerCase()===q.toLowerCase()?"me":""}"><td class="pos">${i+1}</td><td>${pn(s.name)}${outOf(s.name)?' <small class="outtag">uitgevallen</small>':""}</td><td class="n">${s.played}</td><td class="n">${s.won}–${s.lost}</td><td class="n">${saldo(s)}</td></tr>`).join("")
-    + `</tbody></table></div><p class="lfoot">Hoogste saldo bovenaan: alle gewonnen games min alle verloren games. De kampioenen van baan 1 doen niet mee voor de prijs beste saldo. Bij gelijke stand wordt geloot. Wedstrijden als POWER UP buddy tellen niet mee.</p>`;
+    + `</tbody></table></div><p class="lfoot">Hoogste saldo bovenaan: alle gewonnen games min alle verloren games. De kampioenen doen niet mee voor de prijs beste saldo en de glazenwassersprijs. Bij gelijke stand wordt geloot. Wedstrijden als POWER UP buddy tellen niet mee.</p>`;
 }
 function renderMe(e){
   const q = lui.q.trim(), box = $("lMe");
@@ -2854,7 +2865,7 @@ function renderMe(e){
       const puGame = [...g.A, ...g.B].some(n=>isVacant(n, r));
       const canReport = full && !x && state.ranked && canReportNow(r, c);
       const btn = canReport ? `<button type="button" class="lrep" data-rr="${r}" data-rc="${c}" data-rt="${t}">Uitslag<br>doorgeven</button>` : "";
-      rows.push({r, c, t, done: !!x, full: !!full, mate, opp, html: `<div class="lmeitem${puGame?" pu":""}${btn?" hasrep":""}">${puGame?`<div class="pubar">Power up buddy</div>`:""}<div class="tm">${timeOf(r, c)}<small>Baan ${phys(c, r)}${isFinal(r,c)?"<br>Finale":""}</small></div><div class="det">Met <b>${nm(mate)}</b>${isGhost(mate)?" (power up buddy)":""}<br>Tegen ${nm(opp[0])} en ${nm(opp[1])}<br>${res}</div>${btn}</div>`});
+      rows.push({r, c, t, done: !!x, win: x === t, buddy: isVacant(g[t][i], r), full: !!full, mate, opp, html: `<div class="lmeitem${puGame?" pu":""}${btn?" hasrep":""}">${puGame?`<div class="pubar">Power up buddy</div>`:""}<div class="tm">${timeOf(r, c)}<small>Baan ${phys(c, r)}</small><small class="tmlv">Level ${c}${isFinal(r,c)?" · Finale":""}</small></div><div class="det">Met <b>${nm(mate)}</b>${isGhost(mate)?" (power up buddy)":""}<br>Tegen ${nm(opp[0])} en ${nm(opp[1])}<br>${res}<!--NXT--></div>${btn}</div>`});
     }
   }
   const found = rows.length;
@@ -2862,6 +2873,11 @@ function renderMe(e){
   const outMe = realName && outOf(state.ranked.find(n=>n.toLowerCase()===q.toLowerCase()));
   if(outMe) rows.push({r: 99, html: `<p class="lout">Afgemeld vanaf ${TIMES[outMe.from]}${outMe.reden ? ` (${esc(outMe.reden)})` : ""}. Een POWER UP buddy neemt je plek over. Beterschap!</p>`});
   rows.sort((x,y)=>(x.r===99?99:slotIdx(x.r))-(y.r===99?99:slotIdx(y.r)));
+  // na een uitslag: naar welk level ga je (de eerstvolgende eigen wedstrijd, buddy wedstrijden tellen niet)
+  rows.forEach((x, k)=>{ if(x.r === 99 || !x.done || x.buddy) return;
+    const nx = rows.slice(k+1).find(y=>y.r !== 99 && !y.buddy); if(!nx) return;
+    const dir = nx.c < x.c ? "↑" : nx.c > x.c ? "↓" : "=";
+    x.html = x.html.replace("<!--NXT-->", `<span class="nxtlv">${dir} naar level ${nx.c}</span>`); });
   if(!found && !realName){
     const sug = sugMatches(q.toLowerCase()).slice(0, 8);
     box.innerHTML = sug.length ? `<div class="lsug"><span>Bedoel je</span>${sug.map(n=>`<button type="button" data-sug="${esc(n)}">${pn(n)}</button>`).join("")}</div>`
@@ -2888,11 +2904,11 @@ function nextCard(rows){
   const nm = (n, r) => n ? pn(dn(n, r)) : "nog niet bekend";
   const who = x => x.full || x.mate ? `Met <b>${nm(x.mate, x.r)}</b><br>Tegen ${x.opp.every(n=>!n) ? "nog niet bekend" : x.opp.map(n=>nm(n, x.r)).join(" en ")}` : "";
   const cur = games.find(x=>!x.done && now >= startSec(x.r, x.c) && now < endSec(x.r, x.c));
-  if(cur) return `<div class="lnext now"><span class="k">Nu spelen</span><b>Baan ${phys(cur.c, cur.r)}${isFinal(cur.r, cur.c) ? " · Finale" : ""}</b><p>${who(cur)}</p><span class="w">tot ${hhmm(endSec(cur.r, cur.c))}</span></div>`;
+  if(cur) return `<div class="lnext now"><span class="k">Nu spelen</span><b>Baan ${phys(cur.c, cur.r)} <i class="lvi">Level ${cur.c}</i>${isFinal(cur.r, cur.c) ? " · Finale" : ""}</b><p>${who(cur)}</p><span class="w">tot ${hhmm(endSec(cur.r, cur.c))}</span></div>`;
   const nxt = games.find(x=>!x.done && startSec(x.r, x.c) > now);
-  if(nxt) return `<div class="lnext"><span class="k">Volgende wedstrijd</span><b>${timeOf(nxt.r, nxt.c)} · Baan ${phys(nxt.c, nxt.r)}${isFinal(nxt.r, nxt.c) ? " · Finale" : ""}</b><p>${who(nxt)}</p><span class="w lcd" data-t="${startSec(nxt.r, nxt.c)}">${lcdText(startSec(nxt.r, nxt.c))}</span></div>`;
+  if(nxt) return `<div class="lnext"><span class="k">Volgende wedstrijd</span><b>${timeOf(nxt.r, nxt.c)} · Baan ${phys(nxt.c, nxt.r)} <i class="lvi">Level ${nxt.c}</i>${isFinal(nxt.r, nxt.c) ? " · Finale" : ""}</b><p>${who(nxt)}</p><span class="w lcd" data-t="${startSec(nxt.r, nxt.c)}">${lcdText(startSec(nxt.r, nxt.c))}</span></div>`;
   const open = games.find(x=>!x.done);
-  if(open) return `<div class="lnext wait"><span class="k">Uitslag nog niet binnen</span><b>${timeOf(open.r, open.c)} · Baan ${phys(open.c, open.r)}</b><p>Geef je uitslag door met de knop hieronder.</p></div>`;
+  if(open) return `<div class="lnext wait"><span class="k">Uitslag nog niet binnen</span><b>${timeOf(open.r, open.c)} · Baan ${phys(open.c, open.r)} <i class="lvi">Level ${open.c}</i></b><p>Geef je uitslag door met de knop hieronder.</p></div>`;
   if(games.length >= 5) return `<div class="lnext done"><span class="k">Klaar</span><b>Alle wedstrijden gespeeld</b><p>Bedankt voor het meedoen. Kijk bij Stand hoe je ervoor staat.</p></div>`;
   return `<div class="lnext wait"><span class="k">Even rust</span><b>Je volgende baan komt eraan</b><p>Die verschijnt hier zodra de uitslag van je vorige wedstrijd bekend is.</p></div>`;
 }
@@ -3008,7 +3024,7 @@ function openReport(r, c, t){
   const o = t === "A" ? "B" : "A";
   rpState = {r, c, t};
   const nm = ps => ps.map(n=>esc(dn(n,r))).join(" &amp; ");
-  $("rpWho").innerHTML = `${timeOf(r, c)} · Baan ${phys(c, r)}`;
+  $("rpWho").innerHTML = `${timeOf(r, c)} · Baan ${phys(c, r)} · Level ${c}`;
   $("rpUsName").innerHTML = nm(g[t]); $("rpThemName").innerHTML = nm(g[o]);
   $("rpUs").value = ""; $("rpThem").value = ""; $("rpErr").textContent = ""; $("rpSend").disabled = false; rpSummary();
   $("repBox").hidden = false; setTimeout(()=>$("rpUs").focus(), 50);
