@@ -1467,7 +1467,9 @@ function dn(name, r){
 const $ = id => document.getElementById(id);
 // (€) achter de naam van een ingeschreven speler die nog niet heeft betaald
 function needsPay(n){ return !!(n && state.ranked && state.ranked.includes(n) && !(state.pay && state.pay[n] && state.pay[n].betaald)); }
-function pn(n){ return esc(n); }
+// Vaste invaller vanaf de eerste ronde: overal de naam van de invaller tonen
+function startSubName(n){ const p = state && state.subs && state.subs.perm && state.subs.perm[n]; return p && p.name && fromOn(ORDER[0], p.from) ? p.name : null; }
+function pn(n){ return esc(startSubName(n) || n); }
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- Spelers ---------- */
@@ -2480,7 +2482,7 @@ function renderPay(){
     return !q || n.toLowerCase().includes(q); });
   list.sort((a,b)=>(payOf(a).betaald - payOf(b).betaald) || (!!ck[b] - !!ck[a]));
   $("payList").innerHTML = list.map(n=>{ const p = payOf(n), id = "pay_" + names.indexOf(n);
-    return `<div class="payrow ${p.betaald?"paid":""}${ck[n] && !p.betaald?" clicked":""}"><label for="${id}"><input type="checkbox" id="${id}" data-pay="${esc(n)}" ${p.betaald?"checked":""} aria-label="${esc(n)} heeft betaald"><span class="pnm">${pn(n)}${ck[n] ? `<small class="clk${p.betaald?" done":""}">Op betalen geklikt · ${fmtKlik(ck[n].tijd)}${ck[n].aantal > 1 ? ` · ${ck[n].aantal}x` : ""}</small>` : ""}</span></label><span class="amt">${euro(TARIEF[p.tarief])}</span><span class="tar"><button type="button" class="${p.tarief}" data-tar="${p.tarief==="senior"?"junior":"senior"}" data-n="${esc(n)}" title="Tik om te wisselen naar ${p.tarief==="senior"?"junior":"senior"}">${p.tarief==="senior"?"Senior":"Junior"}</button></span></div>`; }).join("")
+    return `<div class="payrow ${p.betaald?"paid":""}${ck[n] && !p.betaald?" clicked":""}"><label for="${id}"><input type="checkbox" id="${id}" data-pay="${esc(n)}" ${p.betaald?"checked":""} aria-label="${esc(n)} heeft betaald"><span class="pnm">${esc(n)}${ck[n] ? `<small class="clk${p.betaald?" done":""}">Op betalen geklikt · ${fmtKlik(ck[n].tijd)}${ck[n].aantal > 1 ? ` · ${ck[n].aantal}x` : ""}</small>` : ""}</span></label><span class="amt">${euro(TARIEF[p.tarief])}</span><span class="tar"><button type="button" class="${p.tarief}" data-tar="${p.tarief==="senior"?"junior":"senior"}" data-n="${esc(n)}" title="Tik om te wisselen naar ${p.tarief==="senior"?"junior":"senior"}">${p.tarief==="senior"?"Senior":"Junior"}</button></span></div>`; }).join("")
     || `<p class="note">Niemand gevonden.</p>`;
 }
 $("payList").addEventListener("change", ev=>{
@@ -2577,7 +2579,7 @@ function statsList(){
   if(!state.ranked) return [];
   const e = eng(), m = new Map();
   const add = (n) => { if(!m.has(n)) m.set(n, {name: n, played: 0, won: 0, lost: 0, wins: 0}); return m.get(n); };
-  state.ranked.forEach(n=>add(n));
+  state.ranked.forEach(n=>add(startSubName(n) || n));
   for(let r=1; r<=ROUNDS; r++) for(const c of courtsOf(r)){
     const g = e.game(r,c), x = e.res(r,c); if(!g || !x) continue;
     const gm = gamesOf(r,c);
@@ -2613,9 +2615,9 @@ function prizeCard(cls){
   if(w){
     const lbl = done ? "Winnaar beste saldo" : "Beste saldo · nu aan kop";
     const sub = top.length > 1 ? `saldo ${v} · geloot uit ${top.length} spelers` : `saldo ${v} games${done ? "" : ` · na ${top[0].played} van 5 wedstrijden`}`;
-    return `<div class="${cls}"><span>${lbl}</span><b>${esc(w)}</b><small>${sub}</small></div>`;
+    return `<div class="${cls}"><span>${lbl}</span><b>${pn(w)}</b><small>${sub}</small></div>`;
   }
-  const names = top.slice(0, 6).map(s=>esc(s.name)).join(", ") + (top.length > 6 ? ` en nog ${top.length - 6}` : "");
+  const names = top.slice(0, 6).map(s=>pn(s.name)).join(", ") + (top.length > 6 ? ` en nog ${top.length - 6}` : "");
   return `<div class="${cls} tie"><span>${done ? "Beste saldo · gelijke stand" : "Beste saldo · nu aan kop"}</span><b>${top.length} spelers</b><small>${names}<br>allemaal saldo ${v}${done ? " · er wordt geloot" : ""}</small>${MODE === "admin" ? `<button type="button" class="lotopen" data-lot="1">Naar de loting</button>` : ""}</div>`;
 }
 const saldo = s => { const v = s.won - s.lost; return v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"; };
@@ -2786,7 +2788,7 @@ function renderPayPage(){
   const list = ppMatches(q);
   $("ppList").innerHTML = list.map(n=>{ const p = payOf(n), amt = euro(TARIEF[p.tarief]);
     const sub = p.betaald ? "Al betaald, dank je wel!" : `${p.tarief === "junior" ? "Junior" : "Senior"} · ${amt}`;
-    return `<button type="button" class="pprow${p.betaald ? " paid" : ""}" data-pp="${esc(n)}"><span class="ppn">${pn(n)}<small>${sub}</small></span>${p.betaald ? "" : `<span class="ppgo">Betaal</span>`}</button>`; }).join("")
+    return `<button type="button" class="pprow${p.betaald ? " paid" : ""}" data-pp="${esc(n)}"><span class="ppn">${esc(n)}<small>${sub}</small></span>${p.betaald ? "" : `<span class="ppgo">Betaal</span>`}</button>`; }).join("")
     || `<p class="ppsmall">Geen naam gevonden. Staat je naam er niet bij? Vraag het even aan Daphne of Sebastiaan.</p>`;
 }
 $("ppSearch").addEventListener("input", renderPayPage);
@@ -2886,7 +2888,7 @@ function renderLiveInner(){
     + prizeCard("lchamp l2")
     + (()=>{ const g = glazenwasser(); return g ? `<div class="lchamp l3"><span>Glazenwassersprijs</span><b>${g.who.map(x=>pn(x.name)).join(" &amp; ")}</b><small>aanmoedigingsprijs · saldo ${saldo(g.who[0])}</small></div>` : ""; })()
     + `<div class="lstand"><table><thead><tr><th>#</th><th>Speler</th><th class="n">Wed.</th><th class="n">Games</th><th class="n">Saldo</th></tr></thead><tbody>`
-    + list.map((s,i)=>`<tr class="${q && s.name.toLowerCase()===q.toLowerCase()?"me":""}"><td class="pos">${i+1}</td><td>${pn(s.name)}${outOf(s.name)?' <small class="outtag">uitgevallen</small>':""}</td><td class="n">${s.played}</td><td class="n">${s.won}–${s.lost}</td><td class="n">${saldo(s)}</td></tr>`).join("")
+    + list.map((s,i)=>`<tr class="${q && (startSubName(s.name) || s.name).toLowerCase()===q.toLowerCase()?"me":""}"><td class="pos">${i+1}</td><td>${pn(s.name)}${outOf(s.name)?' <small class="outtag">uitgevallen</small>':""}</td><td class="n">${s.played}</td><td class="n">${s.won}–${s.lost}</td><td class="n">${saldo(s)}</td></tr>`).join("")
     + `</tbody></table></div><p class="lfoot">Hoogste saldo bovenaan: alle gewonnen games min alle verloren games. De kampioenen doen niet mee voor de prijs beste saldo en de glazenwassersprijs. Bij gelijke stand wordt geloot. Wedstrijden als POWER UP buddy tellen niet mee.</p>`;
 }
 function renderMe(e){
