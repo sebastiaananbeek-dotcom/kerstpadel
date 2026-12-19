@@ -1049,6 +1049,7 @@ html.fit .court.vert .tag{font-size:1.05rem}
 /* v1.3: power up label onderaan */
 .court.powerup .puflag{top:auto;bottom:-9px;right:auto;left:50%;transform:translateX(-50%)}
 .court.powerup{margin-bottom:6px}
+.subform fieldset.subchoice{display:flex;flex-direction:row;gap:22px;flex-wrap:wrap}.subform fieldset.subchoice label.chk{display:inline-flex;margin:0}
 </style>
 </head>
 <body>
@@ -2066,6 +2067,9 @@ function renderSubs(){
       <label>Vanaf ronde<select name="rr">${opts}</select></label>
       <fieldset><label class="chk"><input type="radio" name="how" value="once" checked> Eenmalig, alleen deze ronde</label>
       <label class="chk"><input type="radio" name="how" value="perm"> Rest van het toernooi</label></fieldset>
+      <fieldset class="subchoice"><label class="chk"><input type="radio" name="sg" value="H"${genderOf(n)==="D"?"":" checked"}> Heer</label><label class="chk"><input type="radio" name="sg" value="D"${genderOf(n)==="D"?" checked":""}> Dame</label></fieldset>
+      <fieldset class="subchoice"><label class="chk"><input type="radio" name="st" value="senior" checked> Senior</label><label class="chk"><input type="radio" name="st" value="junior"> Junior</label></fieldset>
+      <p class="note">Heer of dame verandert niets aan de indeling. Senior of junior telt voor de betaling bij Rest van het toernooi.</p>
       <div class="row"><button type="button" class="primary" data-save="1">Opslaan</button><button type="button" data-cancel="1">Annuleren</button></div><div class="suberr" role="alert"></div></div>`;
   }).join("") || `<p class="note">Geen speler gevonden.</p>`;
   const f = $("subList").querySelector(".subform input[name=nn]"); if(f) f.focus();
@@ -2185,7 +2189,13 @@ function saveSub(f){
   nn = shortFor(nn, taken) || nn;
   if(how === "perm"){ state.subs.perm[o] = {name: nn, from: rr}; for(const k in state.subs.once) if(fromOn(k, rr)) delete state.subs.once[k][o]; }
   else { (state.subs.once[rr] = state.subs.once[rr] || {})[o] = nn; }
-  subOpen = null; commitSubs(); renderBoard(); renderSubs();
+  const sg = (f.querySelector("input[name=sg]:checked") || {}).value, st = (f.querySelector("input[name=st]:checked") || {}).value;
+  // geslacht van de invaller bewaren (alleen ter info: de indeling rekent met de plek, niet met de invaller)
+  if((sg === "H" || sg === "D") && !(state.ranked || []).includes(nn)){ state.gmap = state.gmap || {}; state.gmap[nn] = sg;
+    if(SYNC && state.tid) SYNC.updateTournament(state.tid, {geslacht: state.gmap}).catch(syncErr); }
+  subOpen = null; commitSubs();
+  if(how === "perm" && (st === "senior" || st === "junior") && payOf(nn).tarief !== st) commitPay(nn, {...payOf(nn), tarief: st});
+  renderBoard(); renderSubs();
 }
 $("subActive").addEventListener("click", ev=>{
   const so = ev.target.closest("[data-openscore]"); if(so){ const [rr, cc] = so.dataset.openscore.split("_").map(Number); $("drawer").hidden = true; state.round = isFinal(rr, cc) ? FV : rr; save(); renderBoard(); openScore(rr, cc); return; }
