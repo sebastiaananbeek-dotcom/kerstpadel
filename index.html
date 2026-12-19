@@ -2590,7 +2590,7 @@ function statsList(){
       if(gm){ s.won += t==="A" ? gm.a : gm.b; s.lost += t==="A" ? gm.b : gm.a; }
     }
   }
-  return [...m.values()].filter(s=>s.played>0 || state.ranked.includes(s.name))
+  return [...m.values()].filter(s=>s.played>0 || state.ranked.includes(s.name) || state.ranked.some(n=>startSubName(n) === s.name))
     .sort((a,b)=> (b.won-b.lost)-(a.won-a.lost) || a.name.localeCompare(b.name, "nl", {sensitivity:"base"}));
 }
 // Prijs 2: beste saldo (alle gewonnen games min alle verloren games)
