@@ -1866,7 +1866,7 @@ function renderPlan(e, v){
     const pv = prevCourt(p), pc = pv ? pv.c : null; let tag = "";
     if(pc){ const cls = pc>c ? "up" : pc<c ? "down" : "same"; tag = `<small class="${cls}">${pc>c?"↑":pc<c?"↓":"="} van level ${pc}</small>`; }
     const shown = dn(p, r);
-    if(shown !== p) tag = `<small class="sub">invaller</small>`;
+    if(subShown(p, r)) tag = `<small class="sub">invaller</small>`;
     return `<div class="slot">${pn(shown)}${tag}</div>`;
   };
   const court = b=>{
@@ -2457,6 +2457,8 @@ function payNames(){
 }
 // Plek op de ladder van een invaller (voor de klik op betalen, die alleen namen uit de spelerslijst toestaat)
 function slotOf(n){ if((state.ranked || []).includes(n)) return n; const x = permSubs().find(([o, v])=>v.name === n); return x ? x[0] : n; }
+// Vaste invaller vanaf de eerste ronde: die telt gewoon als speler, zonder label "invaller"
+function subShown(n, r){ const s2 = dn(n, r); if(s2 === n) return false; const p = state.subs.perm[n]; return !(p && fromOn(ORDER[0], p.from) && p.name === s2); }
 function payOf(n){ const p = state.pay[n] || {}; return {betaald: !!p.betaald, tarief: p.tarief === "junior" ? "junior" : "senior"}; }
 function commitPay(n, v){
   state.pay[n] = v; save(); renderAll();
@@ -2862,7 +2864,7 @@ function renderLiveInner(){
     if(!n){ const [xx,cc,t] = from; return `<span class="pend">${t==="W"?"Winnaar":"Verliezer"} level ${cc} (${timeOf(xx, cc)})</span>`; }
     const s = dn(n, r);
     if(isVacant(n, r)) return `<span class="bud">${pn(s)} <small>power up buddy</small></span>`;
-    return `<span class="${myMatch(q,n,r)?"me":""}">${pn(s)}${s!==n?" <small>invaller</small>":""}</span>`;
+    return `<span class="${myMatch(q,n,r)?"me":""}">${pn(s)}${subShown(n, r)?" <small>invaller</small>":""}</span>`;
   };
   let html = items.map(({c, b})=>{
     const g = e.game(r,c), pg = e.partial(r,c), sr = e.src(r,c) || [null,null];
