@@ -2436,6 +2436,17 @@ function clicksNow(){
   return clicks;
 }
 const fmtKlik = t => { const d = new Date(t); return d.toLocaleDateString("nl-NL", {day:"numeric", month:"short"}) + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+// Wie betaalt: de spelerslijst, met vaste invallers. Vervangen vanaf de eerste ronde en niet betaald: niet meer in de lijst.
+function permSubs(){ return Object.entries((state.subs && state.subs.perm) || {}).filter(([o, v])=>v && v.name); }
+function payNames(){
+  const ranked = state.ranked || [], subs = permSubs();
+  const gone = new Set(subs.filter(([o, v])=>fromOn(ORDER[0], v.from)).map(([o])=>o));
+  const out = ranked.filter(n=>!gone.has(n) || payOf(n).betaald);
+  for(const [, v] of subs) if(!out.includes(v.name)) out.push(v.name);
+  return out;
+}
+// Plek op de ladder van een invaller (voor de klik op betalen, die alleen namen uit de spelerslijst toestaat)
+function slotOf(n){ if((state.ranked || []).includes(n)) return n; const x = permSubs().find(([o, v])=>v.name === n); return x ? x[0] : n; }
 function payOf(n){ const p = state.pay[n] || {}; return {betaald: !!p.betaald, tarief: p.tarief === "junior" ? "junior" : "senior"}; }
 function commitPay(n, v){
   state.pay[n] = v; save(); renderAll();
@@ -2444,9 +2455,9 @@ function commitPay(n, v){
 function renderPay(){
   if(!state.ranked) return;
   renderLinks();
-  const names = state.ranked.slice().sort((a,b)=>a.localeCompare(b, "nl", {sensitivity:"base"}));
+  const names = payNames().sort((a,b)=>a.localeCompare(b, "nl", {sensitivity:"base"}));
   let paid = 0, got = 0, open = 0, jr = 0, klik = 0;
-  const ck = clicksNow();
+  const ck0 = clicksNow(), ck = {}; for(const n of names){ const k = ck0[n] || (slotOf(n) !== n && !names.includes(slotOf(n)) ? ck0[slotOf(n)] : null); if(k) ck[n] = k; }
   for(const n of names){ const p = payOf(n); if(ck[n] && !p.betaald) klik++; if(p.tarief === "junior") jr++; if(p.betaald){ paid++; got += TARIEF[p.tarief]; } else open += TARIEF[p.tarief]; }
   $("paySum").innerHTML = `<span class="ok">Betaald<b>${paid} van ${names.length}</b></span><span class="ok">Ontvangen<b>${euro(got)}</b></span><span class="open">Nog open<b>${euro(open)}</b></span><span>Junioren<b>${jr}</b></span><span class="klik">Geklikt, niet afgevinkt<b>${klik}</b></span>`;
   if(document.activeElement !== $("payUrl")) $("payUrl").value = liveUrl() + "betalen/";
@@ -2456,7 +2467,7 @@ function renderPay(){
     if(payFilter === "open" && p.betaald) return false; if(payFilter === "betaald" && !p.betaald) return false; if(payFilter === "klik" && (p.betaald || !ck[n])) return false;
     return !q || n.toLowerCase().includes(q); });
   list.sort((a,b)=>(payOf(a).betaald - payOf(b).betaald) || (!!ck[b] - !!ck[a]));
-  $("payList").innerHTML = list.map(n=>{ const p = payOf(n), id = "pay_" + state.ranked.indexOf(n);
+  $("payList").innerHTML = list.map(n=>{ const p = payOf(n), id = "pay_" + names.indexOf(n);
     return `<div class="payrow ${p.betaald?"paid":""}${ck[n] && !p.betaald?" clicked":""}"><label for="${id}"><input type="checkbox" id="${id}" data-pay="${esc(n)}" ${p.betaald?"checked":""} aria-label="${esc(n)} heeft betaald"><span class="pnm">${pn(n)}${ck[n] ? `<small class="clk${p.betaald?" done":""}">Op betalen geklikt · ${fmtKlik(ck[n].tijd)}${ck[n].aantal > 1 ? ` · ${ck[n].aantal}x` : ""}</small>` : ""}</span></label><span class="amt">${euro(TARIEF[p.tarief])}</span><span class="tar"><button type="button" class="${p.tarief}" data-tar="${p.tarief==="senior"?"junior":"senior"}" data-n="${esc(n)}" title="Tik om te wisselen naar ${p.tarief==="senior"?"junior":"senior"}">${p.tarief==="senior"?"Senior":"Junior"}</button></span></div>`; }).join("")
     || `<p class="note">Niemand gevonden.</p>`;
 }
@@ -2678,7 +2689,7 @@ function myMatch(q, n, r){ return q && n && dn(n, r).toLowerCase() === q.toLower
 // De speler die op deze telefoon is gekozen (via Zoek je naam). Alleen ingeschreven spelers tellen.
 function selectedPlayer(){
   const q = (lui.q || "").trim().toLowerCase();
-  return q && state.ranked ? state.ranked.find(n=>n.toLowerCase() === q) || null : null;
+  return q && state.ranked ? payNames().find(n=>n.toLowerCase() === q) || null : null;
 }
 function linkFor(me){ return payOf(me).tarief === "junior" ? (state.jlink ? [state.jlink] : []) : (state.links || []); }
 // Eenmalige pop-up: kies je je naam en heb je nog niet betaald, dan vragen we het een keer (per naam, per telefoon).
@@ -2737,7 +2748,7 @@ document.addEventListener("keydown", ev=>{ if(ev.key === "Escape" && !$("payPop"
 function localClicks(){ try{ return JSON.parse(localStorage.getItem("padel-klikken")) || {}; }catch(e){ return {}; } }
 async function recordClick(me){
   try{
-    if(SYNC){ if(!me.includes("/")) await Promise.race([SYNC.payClick(me), new Promise(r=>setTimeout(r, 2500))]); }
+    if(SYNC){ const k = slotOf(me); if(!k.includes("/")) await Promise.race([SYNC.payClick(k), new Promise(r=>setTimeout(r, 2500))]); }
     else { const o = localClicks(), x = o[me] || {aantal: 0}; o[me] = {tijd: Date.now(), aantal: x.aantal + 1}; localStorage.setItem("padel-klikken", JSON.stringify(o)); }
   }catch(e){ console.warn("Klik op betalen niet opgeslagen.", e); }
 }
@@ -2745,7 +2756,7 @@ async function recordClick(me){
 // Geen code nodig. Typ een paar letters, tik op je naam en je gaat meteen naar Tikkie.
 function ppMatches(q){
   // overal in de naam zoeken; namen die met de letters beginnen komen bovenaan
-  const ranked = (state.ranked || []).slice().sort((a,b)=>a.localeCompare(b, "nl", {sensitivity:"base"}));
+  const ranked = payNames().sort((a,b)=>a.localeCompare(b, "nl", {sensitivity:"base"}));
   if(!q) return [];
   const hit = ranked.filter(n=>n.toLowerCase().includes(q));
   const rank = n => { const l = n.toLowerCase(); return l.startsWith(q) ? 0 : l.split(/\s+/).some(w=>w.startsWith(q)) ? 1 : 2; };
