@@ -3117,9 +3117,8 @@ const vEnd = v => v === FV ? FINAL_START+FINAL_DUR : endSec(v);
 function phasePill(r){
   const cur=currentView(), nxt=nextViewT();
   if(r===cur) return `<span class="state phase now">${r===FV?"Nu bezig":"Huidige ronde"}</span>`;
-  if(r===nxt) return `<span class="state phase next">${r===FV?"Straks":"Volgende ronde"}</span>`;
   if(nowSec()>=vEnd(r)) return `<span class="state phase past">Gespeeld</span>`;
-  return `<span class="state phase later">Later</span>`;
+  return "";
 }
 // Aftelklok: tijd tot de start van de volgende ronde. Na de laatste start: tijd tot het einde van de laatste ronde.
 function countdown(){
@@ -3149,6 +3148,19 @@ function tick(){
   if(key!==lastKey){ lastKey=key; if(state.ranked) renderAll(); }
 }
 setInterval(tick, 1000);
+// Beheer: na 1 minuut zonder klikken of typen terug naar de ronde die nu bezig is
+let lastTouch = Date.now();
+["pointerdown", "keydown", "wheel", "touchstart"].forEach(t=>document.addEventListener(t, ()=>{ lastTouch = Date.now(); }, {passive: true, capture: true}));
+function autoFollow(){
+  if(MODE !== "admin" || !state.ranked || state.view !== "rondes") return;
+  if(Date.now() - lastTouch < 60000) return;
+  if(document.querySelector(".modal:not([hidden])") || !$("drawer").hidden) return;
+  const now = nowSec();
+  const t = currentView() || (now < startSec(ORDER[0]) ? ORDER[0] : nextViewT());
+  if(!t || t === state.round) return;
+  state.round = t; save(); renderBoard();
+}
+setInterval(autoFollow, 5000);
 // ander venster (bijvoorbeeld de TV) bijwerken als hier iets verandert
 window.addEventListener("storage", ev=>{ if(ev.key!==KEY || SYNC) return; const v=state.view, r=state.round; load(); state.view=v; if(MODE==="live") state.round=r; renderAll(); });
 $("fsBtn").onclick = ()=>{ const el=document.documentElement; if(el.requestFullscreen) el.requestFullscreen().catch(()=>{}); };
