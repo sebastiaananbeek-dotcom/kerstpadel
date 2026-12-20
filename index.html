@@ -1050,6 +1050,86 @@ html.fit .court.vert .tag{font-size:1.05rem}
 .court.powerup .puflag{top:auto;bottom:-9px;right:auto;left:50%;transform:translateX(-50%)}
 .court.powerup{margin-bottom:6px}
 .subform fieldset.subchoice{display:flex;flex-direction:row;gap:22px;flex-wrap:wrap}.subform fieldset.subchoice label.chk{display:inline-flex;margin:0}
+.ptools{align-items:center;gap:10px;flex-wrap:wrap}.ptools .search{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--fg);flex:1;min-width:200px;max-width:26rem}
+/* v1.3: logo per jaar */
+.kp-logo{display:none;width:auto;flex:none}
+html.kplogo svg.pcb-logo{display:none !important}
+html.kplogo .kp-logo{display:block}
+.brand .kp-logo{height:56px}
+html.fit .brand .kp-logo{height:48px}
+.lhead .kp-logo{height:44px}
+.gatelogo .kp-logo{height:120px;margin:0 auto 22px}
+.smlogo{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.smlogo .tx{flex:1;display:flex;flex-direction:column}
+.smlogo select{font:inherit;font-size:.85rem;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+/* v1.3: terugblik pop-up */
+.tbpop{position:fixed;inset:0;z-index:130;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
+html.tbopen body{overflow:hidden}
+.tbwrap{max-width:560px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:18px;position:relative}
+.tbx{position:sticky;top:8px;align-self:flex-end;margin-bottom:-52px;z-index:2;width:42px;height:42px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:1.6rem;line-height:1;cursor:pointer}
+.tbphoto{width:100%;border-radius:16px;display:block;aspect-ratio:720/365;object-fit:cover;background:var(--panel)}
+.tbhead{text-align:center}
+.tbhead h2{font-family:var(--display);font-weight:900;font-size:1.7rem;text-transform:uppercase;line-height:1.1;margin:4px 0 0}
+.tbpop .kicker{display:block;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin-bottom:8px}
+.tbhead .kicker{margin:0}
+.tbmusic{display:flex;align-items:center;justify-content:center;gap:10px;align-self:center;padding:12px 22px;border-radius:999px;border:2px solid var(--lime);background:transparent;color:var(--lime);font:800 .95rem var(--display);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.tbmusic svg{width:20px;height:20px}
+.tbmusic.on{background:var(--lime);color:var(--lime-ink)}
+#tbBody{display:flex;flex-direction:column;gap:22px}
+.tbprizes{display:flex;flex-direction:column;gap:10px}
+.tbprize{border-radius:14px;padding:14px 16px;background:var(--panel);border:2px solid var(--line);text-align:center}
+.tbprize span{display:block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tbprize b{display:block;font-family:var(--display);font-weight:900;font-size:1.35rem;margin-top:4px}
+.tbprize small{display:block;color:var(--muted);margin-top:2px}
+.tbprize.p1{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}.tbprize.p1 span,.tbprize.p1 small{color:var(--lime-ink)}
+.tbprize.p2{border-color:var(--orange,#E56F0A)}.tbprize.p3{border-color:var(--pu)}
+.tbtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tbtiles.small{grid-template-columns:repeat(3,1fr)}
+.tbtiles div{background:var(--panel);border-radius:12px;padding:12px;text-align:center}
+.tbtiles b{display:block;font-family:var(--display);font-weight:900;font-size:1.8rem;line-height:1}
+.tbtiles.small b{font-size:1.2rem}
+.tbtiles span{display:block;font-size:.78rem;color:var(--muted);margin-top:4px}
+.tbme{background:var(--panel-2);border:2px solid var(--lime);border-radius:16px;padding:16px}
+.tbme h3{font-family:var(--display);font-weight:900;font-size:1.4rem;text-transform:uppercase;margin:0 0 12px}
+.tbme p{margin:12px 0 0;line-height:1.45}
+.tbroute{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tblv{position:relative;min-width:44px;padding:8px 6px;border:2px solid var(--orange,#E56F0A);border-radius:10px;text-align:center;font-family:var(--display);font-weight:900;font-size:1.2rem;color:var(--orange,#E56F0A)}
+.tblv i{position:absolute;top:-9px;right:-9px;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:.72rem;line-height:18px;color:#fff}
+.tblv.up{border-color:#2fb457;color:#3fd06a}.tblv.up i{background:#2fb457}
+.tblv.down{border-color:var(--loss);color:#ff6b5e}.tblv.down i{background:var(--loss)}
+.tbfacts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:tb}
+.tbfacts li{counter-increment:tb;background:var(--panel);border-radius:12px;padding:12px 14px 12px 48px;position:relative;line-height:1.45}
+.tbfacts li::before{content:counter(tb);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font:900 .85rem/26px var(--display);text-align:center}
+.tbgo{width:100%}
+.tbbye{text-align:center;color:var(--muted);line-height:1.5;margin:0}
+.tbbye b{color:var(--lime)}
+.tbphotobox{position:relative}
+.tblock{aspect-ratio:720/365;border-radius:16px;background:var(--panel);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center}
+.tblock b{font-family:var(--display);font-size:1.1rem;text-transform:uppercase}
+.tblock span{color:var(--muted)}
+.tblockrow{display:flex;gap:8px}
+.tblockrow input{width:7rem;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);text-align:center;letter-spacing:.2em}
+.tblockrow button{padding:10px 14px;border-radius:10px;border:none;background:var(--lime);color:var(--lime-ink);font:800 .85rem var(--display);text-transform:uppercase;cursor:pointer}
+.tblock small{color:var(--loss);min-height:1em}
+/* v1.3: terugblik in beheer */
+.tb-intro{margin:10px 0 0;line-height:1.5;color:#e8e5d4}
+.tbadmin .stathead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tbsw{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--fg);font:800 .95rem var(--display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.tbsw .sw{width:2.4rem;height:1.3rem;border-radius:99px;background:var(--line);position:relative;flex:none}
+.tbsw .sw::after{content:"";position:absolute;top:3px;left:3px;width:calc(1.3rem - 6px);height:calc(1.3rem - 6px);border-radius:50%;background:#fff;transition:left .15s}
+.tbsw.on{border-color:var(--lime)}.tbsw.on .sw{background:var(--lime)}.tbsw.on .sw::after{left:calc(100% - 1.3rem + 3px);background:var(--lime-ink)}
+.tbform{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tbform input,.tbform textarea,.tbform select{font:inherit;font-size:.95rem;color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;width:100%}
+.tbform textarea{resize:vertical;min-height:0}
+.tbmuzrow{gap:8px;flex-wrap:nowrap}.tbmuzrow select{flex:1}.tbmuzrow button{white-space:nowrap}
+.tbfeitin{display:flex;flex-direction:column;gap:10px}
+.tbfeit{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tbfeit.uit{opacity:.5}
+.tbfeithead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:.85rem}
+.tbphone{width:390px;max-width:100%;margin:0 auto;height:72vh;overflow:auto;border:8px solid #000;border-radius:28px;background:var(--bg)}
+.tbprevroot{padding:14px 14px 30px}
+.tbprevphoto{aspect-ratio:720/365;border-radius:16px;background:var(--panel);border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:10px}
+.tbfillbtn{align-self:flex-start;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -1087,8 +1167,10 @@ html.fit .court.vert .tag{font-size:1.05rem}
           <div class="smgroup"><button type="button" role="menuitemcheckbox" aria-checked="false" id="liveSw"><span class="ic ic-live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm0 3v13h10V5H7Zm5 14.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" fill="currentColor"/></svg></span><span class="tx"><span id="liveTx">App dicht</span><small id="liveSub">Spelers zien alleen het welkomstbericht</small></span><i class="sw" aria-hidden="true"></i></button></div>
           <div class="smlabel">Instellingen</div>
           <div class="smgroup">
+            <label class="smlogo"><span class="ic ic-img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v9.6l3.5-3.5 3 3 4.5-4.5 3 3V6H5Zm4 1.5A1.5 1.5 0 1 1 9 10.5 1.5 1.5 0 0 1 9 7.5Z" fill="currentColor"/></svg></span><span class="tx">Logo<small>Op alle schermen</small></span><select id="logoSel" aria-label="Logo kiezen"><option value="">Padel Centrum Bol</option><option value="2027">Kerstpadel 2027</option><option value="2028">Kerstpadel 2028</option><option value="2029">Kerstpadel 2029</option><option value="2030">Kerstpadel 2030</option></select></label>
             <button type="button" role="menuitem" data-go="spelers"><span class="ic ic-users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-8 1a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 1c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4Zm-8 0c-.3 0-.7 0-1.1.1A4.9 4.9 0 0 1 9 17v2H2v-2c0-2.2 4.2-4 6-4Z" fill="currentColor"/></svg></span><span class="tx">Spelers<small>Lijst laden, rating, indeling maken</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" role="menuitem" data-go="betalingen"><span class="ic ic-euro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5a6.5 6.5 0 0 0-6.2 4.5H6v2h2.5a7 7 0 0 0 0 1H6v2h2.8a6.5 6.5 0 0 0 10.7 2.4l-1.4-1.4A4.5 4.5 0 0 1 10.9 15H15v-2h-4.5a5 5 0 0 1 0-1H15v-2h-4.1A4.5 4.5 0 0 1 18.1 8l1.4-1.4A6.5 6.5 0 0 0 15 5.5Z" fill="currentColor"/></svg></span><span class="tx">Betalingen<small id="smPay">Wie heeft betaald</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" role="menuitem" data-go="terugblik"><span class="ic ic-tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 14h5l-3 8 12-13h-6l3-7Z" fill="currentColor"/></svg></span><span class="tx">Terugblik<small id="smTbSub">Pop-up na het toernooi</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" role="menuitem" data-go="reglement"><span class="ic ic-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM8.5 11h9v1.6h-9V11Zm0 3.5h9v1.6h-9v-1.6Zm0 3.5h6v1.6h-6V18Z" fill="currentColor"/></svg></span><span class="tx">Reglement<small>Spelregels voor de telefoons</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" role="menuitem" id="smCode"><span class="ic ic-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v12H5V10h2Zm2 0h6V7a3 3 0 0 0-6 0v3Zm3 4a2 2 0 0 0-1 3.7V19h2v-1.3a2 2 0 0 0-1-3.7Z" fill="currentColor"/></svg></span><span class="tx">Toegangscode telefoon<small id="smCodeSub">Code voor het welkomscherm</small></span></button>
             <button type="button" role="menuitem" id="smSubs"><span class="ic ic-swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3.5-3.5L16 2l6 6-6 6-1.5-1.5L18 9H7V7Zm10 10H6l3.5 3.5L8 22l-6-6 6-6 1.5 1.5L6 15h11v2Z" fill="currentColor"/></svg></span><span class="tx">Spelers aanpassen<small id="smSubsSub">Invaller, afmelden, blessure</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1113,6 +1195,7 @@ html.fit .court.vert .tag{font-size:1.05rem}
     <div class="setseg" role="tablist" aria-label="Instellingen">
       <button type="button" role="tab" data-go="spelers"><span class="ic ic-users"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-8 1a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 1c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4Zm-8 0c-.3 0-.7 0-1.1.1A4.9 4.9 0 0 1 9 17v2H2v-2c0-2.2 4.2-4 6-4Z" fill="currentColor"/></svg></span>Spelers</button>
       <button type="button" role="tab" data-go="betalingen"><span class="ic ic-euro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5a6.5 6.5 0 0 0-6.2 4.5H6v2h2.5a7 7 0 0 0 0 1H6v2h2.8a6.5 6.5 0 0 0 10.7 2.4l-1.4-1.4A4.5 4.5 0 0 1 10.9 15H15v-2h-4.5a5 5 0 0 1 0-1H15v-2h-4.1A4.5 4.5 0 0 1 18.1 8l1.4-1.4A6.5 6.5 0 0 0 15 5.5Z" fill="currentColor"/></svg></span>Betalingen</button>
+          <button type="button" role="tab" data-go="terugblik"><span class="ic ic-tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 14h5l-3 8 12-13h-6l3-7Z" fill="currentColor"/></svg></span>Terugblik</button>
           <button type="button" role="tab" data-go="reglement"><span class="ic ic-doc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM8.5 11h9v1.6h-9V11Zm0 3.5h9v1.6h-9v-1.6Zm0 3.5h6v1.6h-6V18Z" fill="currentColor"/></svg></span>Reglement</button>
     </div>
     <button type="button" class="setclose" id="setClose">Klaar</button>
@@ -1131,6 +1214,8 @@ html.fit .court.vert .tag{font-size:1.05rem}
       <label class="chk"><input type="checkbox" id="higherBetter"> Hoogste getal is de beste rating (laat uit als 0 of 1 de beste is, zoals bij de KNLTB)</label>
     </div>
     <div id="importMsg"></div>
+    <div class="row ptools"><input class="search" id="pSearch" type="search" placeholder="Zoek een speler" autocomplete="off" aria-label="Zoek een speler">
+      <div class="seg" id="pSort" role="group" aria-label="Sorteren"><button type="button" data-s="rating" aria-pressed="true">Op rating</button><button type="button" data-s="naam" aria-pressed="false">Op naam A tot Z</button></div><span class="note" id="pCount"></span></div>
     <div class="tablebox"><table><thead><tr><th>Plek</th><th>Naam</th><th class="gcol">H / D</th><th>Rating</th><th class="dcol"><span class="sr">Verwijderen</span></th></tr></thead><tbody id="playerRows"></tbody></table></div>
     <div class="row addrow"><button id="addBtn" type="button" class="primary">+ Speler toevoegen</button><span class="note" id="addNote"></span></div>
     <div class="row">
@@ -1164,6 +1249,32 @@ html.fit .court.vert .tag{font-size:1.05rem}
       <div class="regprev"><span>Zo ziet het eruit</span><div class="regbody" id="regPrev"></div></div>
     </div>
     <p class="note" id="regNote"></p>
+  </section>
+
+  <section id="tbAdmin" hidden class="stats regsec tbadmin">
+    <div class="stathead">
+      <button type="button" class="tbsw" id="tbAan" aria-pressed="false"><i class="sw" aria-hidden="true"></i><span id="tbAanTx">Terugblik staat uit</span></button>
+      <div class="row"><span class="note" id="tbNote"></span><button type="button" class="primary" id="tbSave">Opslaan</button></div>
+    </div>
+    <div class="regwrap">
+      <div class="tbform">
+        <p class="note">Staat de terugblik aan, dan zien spelers hem als pop-up zodra ze kerstpadel.nl openen. Laat je een vak leeg, dan gebruikt de app de standaardtekst. Zet woorden tussen twee sterretjes aan beide kanten om ze vet te maken.</p>
+        <label class="regedit"><span>Muziek</span><div class="row tbmuzrow"><select id="tbMuz"></select><button type="button" id="tbMuzPlay">Luister</button><button type="button" id="tbMuzRefresh" title="Lijst opnieuw ophalen">Ververs lijst</button></div>
+          <small class="note">Nieuw nummer? Zet een mp3 in de map <b>muziek</b> op GitHub. Druk daarna op Ververs lijst.</small></label>
+        <label class="regedit"><span>Titel</span><input id="tbTitelIn" maxlength="120"></label>
+        <label class="regedit"><span>Introtekst (mag leeg)</span><textarea id="tbIntroIn" rows="3" maxlength="2000"></textarea></label>
+        <div class="regedit"><span>Feitjes</span><button type="button" id="tbFillFacts" class="tbfillbtn">Vul alle vakken met de feitjes van dit jaar</button><div id="tbFeitIn" class="tbfeitin"></div></div>
+        <label class="regedit"><span>Groet onderaan</span><textarea id="tbGroetIn" rows="2" maxlength="500"></textarea></label>
+      </div>
+      <div class="regprev"><span>Zo zien spelers het</span><div class="tbphone"><div class="tbwrap tbprevroot" id="tbPrev">
+        <div class="tbprevphoto" id="tbPrevPhoto">Groepsfoto (alleen te zien met de code)</div>
+        <div class="tbhead"><span class="kicker">Terugblik</span><h2 class="tb-title"></h2><p class="tb-intro"></p></div>
+        <button type="button" class="tbmusic" tabindex="-1"><span>Zet de muziek aan</span></button>
+        <div class="tb-body"></div>
+        <button type="button" class="ppbtn tbgo" tabindex="-1">Naar de app</button>
+        <p class="tbbye tb-bye"></p>
+      </div></div></div>
+    </div>
   </section>
 
   <section id="pay" hidden class="stats paysec">
@@ -1379,6 +1490,18 @@ html.fit .court.vert .tag{font-size:1.05rem}
 
 </section>
 
+<div class="tbpop" id="tbPop" hidden role="dialog" aria-modal="true" aria-labelledby="tbTitle">
+  <div class="tbwrap">
+    <button type="button" class="tbx" id="tbClose" aria-label="Sluiten">×</button>
+    <div class="tbphotobox" id="tbPhotoBox"><img class="tbphoto" id="tbPhoto" alt="Groepsfoto van alle spelers" hidden>
+      <div class="tblock" id="tbLock" hidden><b>De groepsfoto</b><span>Vul de code in om de foto te zien.</span><div class="tblockrow"><input id="tbCode" inputmode="numeric" autocomplete="off" placeholder="code" aria-label="Code"><button type="button" id="tbCodeGo">Toon foto</button></div><small id="tbCodeErr"></small></div></div>
+    <div class="tbhead"><span class="kicker">Terugblik</span><h2 class="tb-title" id="tbTitle"></h2><p class="tb-intro" id="tbIntro"></p></div>
+    <button type="button" class="tbmusic" id="tbMusic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg><span>Zet de muziek aan</span></button>
+    <div class="tb-body" id="tbBody"></div>
+    <button type="button" class="ppbtn tbgo" id="tbGo">Naar de app</button>
+    <p class="tbbye tb-bye" id="tbBye"></p>
+  </div>
+</div>
 <div class="overlay dim" id="payPop" hidden>
   <div class="repbox paypop" role="dialog" aria-modal="true" aria-labelledby="payPopTitle">
     <div class="kicker" id="payPopWho"></div>
@@ -1560,15 +1683,28 @@ function autoSync(){
     state.ranked = list; state.gmap = gmapFromPlayers(); state.buddies = {}; state.subs = {perm:{}, once:{}, out:{}};
   }
 }
+var pSort = "rating";
 function renderPlayers(){
   const ranked = rankedList();
   const pos = new Map(ranked.map((n,i)=>[n,i+1]));
-  $("playerRows").innerHTML = state.players.map((p,i)=>`<tr>
+  const pq = ($("pSearch").value || "").trim().toLowerCase();
+  const nmOf = p => String(p.full ?? p.name ?? "").trim();
+  let idx = state.players.map((p,i)=>i);
+  // lege regels (net toegevoegd) blijven altijd zichtbaar, onderaan
+  const filled = idx.filter(i=>nmOf(state.players[i])), empty = idx.filter(i=>!nmOf(state.players[i]));
+  let show = filled.filter(i=>!pq || nmOf(state.players[i]).toLowerCase().includes(pq) || String(state.players[i].name || "").toLowerCase().includes(pq));
+  if(pSort === "naam") show.sort((a,b)=>nmOf(state.players[a]).localeCompare(nmOf(state.players[b]), "nl", {sensitivity:"base"}));
+  else show.sort((a,b)=>(pos.get(String(state.players[a].name).trim()) ?? 9999) - (pos.get(String(state.players[b].name).trim()) ?? 9999) || a - b);
+  idx = show.concat(empty);
+  $("pCount").textContent = pq ? `${show.length} van ${filled.length} spelers` : "";
+  document.querySelectorAll("#pSort button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.s === pSort)));
+  $("playerRows").innerHTML = idx.map(i=>[state.players[i], i]).map(([p,i])=>`<tr>
     <td class="num">${pos.get(String(p.name).trim()) ?? ""}</td>
     <td><input id="pn${i}" data-i="${i}" data-k="full" value="${esc(p.full ?? p.name)}" aria-label="Naam speler ${i+1}">${p.name && p.name !== String(p.full ?? "").trim() ? `<small class="shortnm">In de app: <b>${esc(p.name)}</b></small>` : ""}</td>
     <td class="gcol"><div class="gsel" role="group" aria-label="Heer of dame"><button type="button" data-gi="${i}" data-g="H" aria-pressed="${p.g==="H"}" title="Heer">H</button><button type="button" data-gi="${i}" data-g="D" aria-pressed="${p.g==="D"}" title="Dame">D</button></div></td>
     <td class="rt"><input id="pr${i}" data-i="${i}" data-k="rating" value="${esc(p.rating)}" inputmode="decimal" placeholder="rating" aria-label="Rating speler ${i+1}"></td>
     <td class="dcol"><button type="button" class="delbtn${delArm === i ? " arm" : ""}" data-del="${i}" title="Speler verwijderen" aria-label="${esc(p.full || p.name || "Lege regel")} verwijderen">${delArm === i ? "Zeker?" : "×"}</button></td></tr>`).join("")
+    || (pq ? `<tr><td colspan="5" class="note" style="padding:16px">Geen speler gevonden.</td></tr>` : "")
     || `<tr><td colspan="5" class="note" style="padding:16px">Nog geen spelers. Upload een bestand, laad de voorbeeldnamen of voeg spelers toe.</td></tr>`;
   const named = state.players.filter(p=>String(p.full ?? p.name ?? "").trim()).length;
   $("addBtn").disabled = named >= MAXP;
@@ -1603,6 +1739,8 @@ $("playerRows").addEventListener("click", e=>{
   const b = e.target.closest("[data-gi]"); if(!b) return;
   const p = state.players[+b.dataset.gi]; p.g = p.g === b.dataset.g ? "" : b.dataset.g; state.demo = false; autoSync(); save(); renderPlayers();
 });
+$("pSearch").addEventListener("input", ()=>renderPlayers());
+$("pSort").addEventListener("click", e=>{ const b = e.target.closest("[data-s]"); if(!b) return; pSort = b.dataset.s; renderPlayers(); });
 // speler toevoegen: lege regel onderaan, de cursor staat meteen in het naamvak
 var delArm = -1, delArmT = null;
 $("addBtn").onclick = ()=>{
@@ -1797,11 +1935,12 @@ function applyView(){
   $("stats").hidden = v !== "stats";
   $("pay").hidden = v !== "betalingen";
   $("regels").hidden = v !== "reglement";
+  $("tbAdmin").hidden = v !== "terugblik"; if(v === "terugblik") tbOpenAdmin();
   if(v === "reglement") renderRegAdmin();
   if(v === "betalingen" && on) renderPay();
   $("vPay").disabled = !on;
   if(v === "stats" && on) renderStats();
-  document.documentElement.classList.toggle("fit", v === "rondes" || v === "winnaars" || v === "stats" || v === "betalingen" || v === "reglement");
+  document.documentElement.classList.toggle("fit", v === "rondes" || v === "winnaars" || v === "stats" || v === "betalingen" || v === "reglement" || v === "terugblik");
   $("vWin").disabled = !on;
   if(v === "winnaars" && on) renderWinners();
   $("topctrl").hidden = v !== "rondes";
@@ -1809,12 +1948,13 @@ function applyView(){
   $("vRondes").disabled = !on;
   ["vSpelers","vRondes","vWin","vPay"].forEach(id=>$(id).setAttribute("aria-selected", String($(id).dataset.v === v)));
   // instellingen: Spelers en Betalingen
-  const inSet = v === "spelers" || v === "betalingen" || v === "reglement";
+  const inSet = v === "spelers" || v === "betalingen" || v === "reglement" || v === "terugblik";
   $("setHead").hidden = !inSet;
   document.documentElement.classList.toggle("settings", inSet);
-  $("setTitle").firstChild.textContent = v === "betalingen" ? "Betalingen" : v === "reglement" ? "Reglement" : "Spelers";
+  $("setTitle").firstChild.textContent = v === "betalingen" ? "Betalingen" : v === "reglement" ? "Reglement" : v === "terugblik" ? "Terugblik" : "Spelers";
   document.querySelectorAll(".setseg [data-go]").forEach(b=>{ b.setAttribute("aria-selected", String(b.dataset.go === v)); b.disabled = b.dataset.go === "betalingen" && !on; });
   document.querySelectorAll(".smgroup [data-go=betalingen]").forEach(b=>b.disabled = !on);
+  if($("smTbSub")) $("smTbSub").textContent = TBC.aan ? "Staat aan voor spelers" : "Staat uit";
   $("smSubs").disabled = !on; $("smReset").disabled = !on;
   $("smCodeSub").textContent = gateCfg.aan ? "Code voor het welkomscherm" : "Welkomscherm staat uit";
   $("smClean").disabled = !(SYNC && IS_ADMIN); $("smCleanSub").textContent = SYNC ? "Testtoernooien en vorige jaren" : "Alleen met Firebase";
@@ -2712,7 +2852,7 @@ function linkFor(me){ return payOf(me).tarief === "junior" ? (state.jlink ? [sta
 // Eenmalige pop-up: kies je je naam en heb je nog niet betaald, dan vragen we het een keer (per naam, per telefoon).
 function maybePayPopup(me){
   if(MODE !== "live" || PAYPAGE || !me) return;
-  if(document.documentElement.classList.contains("closed") || !$("gate").hidden || !$("repBox").hidden || !$("payPop").hidden) return;
+  if(document.documentElement.classList.contains("closed") || !$("gate").hidden || !$("repBox").hidden || !$("payPop").hidden || !$("tbPop").hidden) return;
   lui.payPop = lui.payPop || {};
   if(lui.payPop[me] || (lui.payTap && lui.payTap[me])) return;
   const p = payOf(me), links = linkFor(me); if(p.betaald || !links.length) return;
@@ -2721,7 +2861,233 @@ function maybePayPopup(me){
   $("payPop").hidden = false; setTimeout(()=>$("payPopGo").focus(), 50);
 }
 function closePayPop(){ $("payPop").hidden = true; }
+/* ---------- Terugblik in beheer ---------- */
+let tbDirty = false, tbMuzList = null, tbPrevT = null, tbAdminAudio = null;
+function tbFormCfg(){
+  const feiten = {};
+  document.querySelectorAll("#tbFeitIn [data-f]").forEach(el=>{ const id = el.dataset.f, o = feiten[id] = feiten[id] || {tekst: "", uit: false};
+    if(el.tagName === "TEXTAREA") o.tekst = el.value; else o.uit = el.checked; });
+  for(const k of Object.keys(feiten)) if(!feiten[k].tekst.trim() && !feiten[k].uit) delete feiten[k];
+  return tbClean({aan: $("tbAan").getAttribute("aria-pressed") === "true", muziek: $("tbMuz").value, titel: $("tbTitelIn").value, intro: $("tbIntroIn").value, groet: $("tbGroetIn").value, feiten});
+}
+function tbRenderAan(on){ $("tbAan").setAttribute("aria-pressed", String(on)); $("tbAan").classList.toggle("on", on); $("tbAanTx").textContent = on ? "Terugblik staat aan voor spelers" : "Terugblik staat uit"; }
+function tbFillForm(){
+  tbRenderAan(TBC.aan);
+  $("tbTitelIn").value = TBC.titel; $("tbIntroIn").value = TBC.intro; $("tbGroetIn").value = TBC.groet;
+  $("tbTitelIn").placeholder = `${state.tname || "Kerstpadel"}, bedankt!`; $("tbGroetIn").placeholder = TB_DEF_BYE.replace(/\*\*/g, "");
+  const facts = state.ranked ? tbFacts(tbData()).facts : [];
+  const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+  $("tbFeitIn").innerHTML = facts.length ? facts.map((x, i)=>{ const o = TBC.feiten[x[2]] || {tekst: "", uit: false};
+    return `<div class="tbfeit${o.uit ? " uit" : ""}"><div class="tbfeithead"><b>${i + 1}. ${esc(x[0])}</b><label class="chk"><input type="checkbox" data-f="${x[2]}"${o.uit ? " checked" : ""}> Verbergen</label></div>
+      <textarea data-f="${x[2]}" rows="2" placeholder="${esc(plain(x[1]))}">${esc(o.tekst)}</textarea></div>`; }).join("")
+    : `<p class="note">Er zijn nog geen uitslagen, dus nog geen feitjes.</p>`;
+  tbFillMusic(); tbDirty = false; $("tbNote").textContent = ""; tbPreview();
+}
+function tbFillMusic(){
+  const sel = $("tbMuz"), list = tbMuzList || [];
+  const opts = [["", "Standaard (muziek.mp3)"]].concat(list.map(p=>[p, p.replace(/^muziek\//, "")]));
+  if(TBC.muziek && !list.includes(TBC.muziek)) opts.push([TBC.muziek, TBC.muziek.replace(/^muziek\//, "") + " (niet gevonden)"]);
+  sel.innerHTML = opts.map(([v, t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join(""); sel.value = TBC.muziek;
+}
+async function tbLoadMusicList(){
+  try{
+    const r = await fetch("https://api.github.com/repos/sebastiaananbeek-dotcom/kerstpadel/contents/muziek?x=" + Date.now(), {cache: "no-store"});
+    if(r.status === 404){ tbMuzList = []; }
+    else { const j = await r.json(); tbMuzList = Array.isArray(j) ? j.filter(x=>x.type === "file" && tbOkMusic("muziek/" + x.name)).map(x=>"muziek/" + x.name) : []; }
+  }catch(e){ tbMuzList = tbMuzList || []; }
+  const keep = $("tbMuz").value; tbFillMusic(); if(keep !== undefined) $("tbMuz").value = keep;
+}
+function tbOpenAdmin(){ if(!tbDirty) tbFillForm(); if(tbMuzList === null) tbLoadMusicList(); }
+function tbPreview(){ const root = $("tbPrev"); if(!state.ranked){ root.querySelector(".tb-body").innerHTML = `<p class="note">Nog geen toernooi.</p>`; return; } tbRender(root, tbFormCfg()); }
+function tbChanged(){ tbDirty = true; $("tbNote").textContent = "Nog niet opgeslagen."; clearTimeout(tbPrevT); tbPrevT = setTimeout(tbPreview, 250); }
+$("tbAdmin").addEventListener("input", ev=>{ if(ev.target.matches("input,textarea,select")){ if(ev.target.type === "checkbox") ev.target.closest(".tbfeit").classList.toggle("uit", ev.target.checked); tbChanged(); } });
+$("tbFillFacts").addEventListener("click", ()=>{
+  const facts = state.ranked ? tbFacts(tbData()).facts : [];
+  const toTxt = h => { const d = document.createElement("div"); d.innerHTML = h.replace(/<b>(.*?)<\/b>/g, "**$1**"); return d.textContent; };
+  for(const x of facts){ const ta = document.querySelector(`#tbFeitIn textarea[data-f="${x[2]}"]`); if(ta && !ta.value.trim()) ta.value = toTxt(x[1]); }
+  tbChanged(); toast("De feitjes van dit jaar staan in de vakken. Pas aan wat je wilt en druk op Opslaan.", true);
+});
+$("tbAan").addEventListener("click", ()=>{ tbRenderAan($("tbAan").getAttribute("aria-pressed") !== "true"); tbChanged(); });
+$("tbMuzRefresh").addEventListener("click", ()=>{ $("tbNote").textContent = "Lijst ophalen..."; tbLoadMusicList().then(()=>{ $("tbNote").textContent = tbDirty ? "Nog niet opgeslagen." : `${(tbMuzList || []).length} nummer(s) in de map muziek.`; }); });
+$("tbMuzPlay").addEventListener("click", ()=>{
+  const src = $("tbMuz").value || MUSIC_SRC;
+  if(tbAdminAudio && !tbAdminAudio.paused && tbAdminAudio.dataset.src === src){ tbAdminAudio.pause(); $("tbMuzPlay").textContent = "Luister"; return; }
+  if(tbAdminAudio) tbAdminAudio.pause();
+  tbAdminAudio = new Audio(src); tbAdminAudio.dataset.src = src;
+  tbAdminAudio.addEventListener("error", ()=>{ toast("Dit nummer kon niet worden geladen."); $("tbMuzPlay").textContent = "Luister"; });
+  tbAdminAudio.play().then(()=>{ $("tbMuzPlay").textContent = "Stop"; }).catch(()=>{});
+});
+$("tbSave").addEventListener("click", async ()=>{
+  if(!canWrite()){ toast("Log eerst in als beheerder."); return; }
+  const cfg = tbFormCfg();
+  if(JSON.stringify(cfg).length > 40000){ toast("De teksten zijn te lang."); return; }
+  try{
+    if(SYNC && SYNC.saveTerugblik) await SYNC.saveTerugblik(cfg);
+    tbDirty = false; applyTerugblikCfg(cfg); $("tbNote").textContent = "Opgeslagen."; toast(cfg.aan ? "Terugblik opgeslagen. Spelers zien hem nu." : "Terugblik opgeslagen. Hij staat uit.", true);
+  }catch(e){ syncErr(e); }
+});
+/* ---------- Terugblik: pop-up na de finale ---------- */
+// Verschijnt bij elk bezoek aan kerstpadel.nl (een keer per sessie) zodra de finale een uitslag heeft.
+const TB_KEY = "kerstpadel-terugblik";
+const TB_CFG = "kerstpadel-terugblik-cfg";
+const TB_DEF_BYE = "Tot volgend jaar!\nGroeten, **Daphne en Sebastiaan**";
+const tbOkMusic = m => typeof m === "string" && /^muziek\/[\w .()'&+,-]{1,80}\.mp3$/i.test(m);
+let TBC = (()=>{ try{ return tbClean(JSON.parse(localStorage.getItem(TB_CFG))); }catch(e){ return tbClean(null); } })();
+function tbClean(v){
+  v = v && typeof v === "object" ? v : {};
+  const f = {}; if(v.feiten && typeof v.feiten === "object") for(const [k, x] of Object.entries(v.feiten)) if(x && typeof x === "object") f[k] = {tekst: typeof x.tekst === "string" ? x.tekst : "", uit: x.uit === true};
+  return {aan: v.aan === true, muziek: tbOkMusic(v.muziek) ? v.muziek : "", titel: typeof v.titel === "string" ? v.titel : "", intro: typeof v.intro === "string" ? v.intro : "", groet: typeof v.groet === "string" ? v.groet : "", feiten: f};
+}
+function applyTerugblikCfg(v){
+  TBC = tbClean(v); try{ localStorage.setItem(TB_CFG, JSON.stringify(TBC)); }catch(e){}
+  if(MODE === "admin"){ if(!$("tbAdmin").hidden && !tbDirty) tbFillForm(); }
+  else if(!$("tbPop").hidden){ if(!TBC.aan) closeTerugblik(); else renderTerugblik(); }
+  else if(MODE === "live") try{ maybeTerugblik(); }catch(e){}
+}
+const tbInline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+// muziek van de terugblik: eigen speler, los van het welkomstscherm
+let tbAudio = null;
+const tbMusicSrc = () => TBC.muziek || MUSIC_SRC;
+function tbRenderMusic(){ const on = !!(tbAudio && !tbAudio.paused), b = document.getElementById("tbMusic"); if(b){ b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "Zet de muziek uit" : "Zet de muziek aan"; } }
+function tbPlay(){
+  if(tbAudio && tbAudio.dataset.src !== tbMusicSrc()){ tbAudio.pause(); tbAudio = null; }
+  if(!tbAudio){ tbAudio = new Audio(tbMusicSrc()); tbAudio.dataset.src = tbMusicSrc(); tbAudio.loop = true; tbAudio.volume = .85;
+    tbAudio.addEventListener("play", tbRenderMusic); tbAudio.addEventListener("pause", tbRenderMusic);
+    tbAudio.addEventListener("error", ()=>toast("De muziek kon niet worden geladen.")); }
+  if(music && !music.paused) music.pause();
+  if(tbAudio.paused) tbAudio.play().catch(()=>toast("Tik nog een keer om de muziek te starten.")); else tbAudio.pause();
+}
+function tbData(){
+  const e = eng(), games = [];
+  for(const r of ORDER) for(const c of courtsOf(r)){
+    const g = e.game(r, c), x = e.res(r, c), gm = gamesOf(r, c); if(!g || !x || !gm) continue;
+    const side = t => g[t].map(n=>({slot: n, name: startSubName(n) || dn(n, r), buddy: isVacant(n, r)}));
+    games.push({r, c, t: timeOf(r, c), fin: isFinal(r, c), A: side("A"), B: side("B"), a: gm.a, b: gm.b, w: x});
+  }
+  return games;
+}
+const tbG = p => (state.gmap && state.gmap[p.name]) || genderOf(p.slot);
+const tbNames = ps => ps.map(p=>esc(p.name)).join(" en ");
+const tbScore = g => `${Math.max(g.a, g.b)} tegen ${Math.min(g.a, g.b)}`;
+const tbWin = g => g.w === "A" ? g.A : g.B, tbLose = g => g.w === "A" ? g.B : g.A;
+function tbList(arr){ return arr.length <= 1 ? arr.join("") : arr.slice(0, -1).join(", ") + " en " + arr[arr.length - 1]; }
+function tbFacts(games){
+  const P = {};
+  for(const g of games) for(const [t, w, l] of [["A", g.a, g.b], ["B", g.b, g.a]]) for(const p of g[t]){
+    if(p.buddy) continue;
+    const s = P[p.name] = P[p.name] || {name: p.name, g: tbG(p), won: 0, lost: 0, wins: 0, games: 0, lv: []};
+    s.won += w; s.lost += l; s.games++; s.lv.push(g.c); if(g.w === t) s.wins++;
+  }
+  const ps = Object.values(P), sal = s => s.won - s.lost, sg = n => (n > 0 ? "+" : "") + n;
+  const tot = games.reduce((t, g)=>t + g.a + g.b, 0);
+  const normal = games.filter(g=>!g.fin);
+  const big = games.slice().sort((x, y)=>Math.abs(y.a - y.b) - Math.abs(x.a - x.b) || (y.a + y.b) - (x.a + x.b));
+  const zero = games.filter(g=>Math.min(g.a, g.b) === 0).length, close = games.filter(g=>Math.abs(g.a - g.b) === 1).length;
+  const longest = normal.slice().sort((x, y)=>(y.a + y.b) - (x.a + x.b))[0];
+  const byT = {}; normal.forEach(g=>{ (byT[g.t] = byT[g.t] || []).push(g.a + g.b); });
+  const avg = a => a.reduce((x, y)=>x + y, 0) / a.length, nl = x => x.toFixed(1).replace(".", ",");
+  const rounds = Object.entries(byT).map(([t, a])=>[t, avg(a)]).sort((x, y)=>y[1] - x[1]);
+  const lv1 = games.filter(g=>g.c === 1), rest = games.filter(g=>g.c > 2);
+  const climb = ps.map(s=>({s, d: s.lv[0] - Math.min(...s.lv)})).filter(x=>x.d > 0).sort((x, y)=>y.d - x.d);
+  const maxClimb = climb.length ? climb[0].d : 0, climbers = climb.filter(x=>x.d === maxClimb).map(x=>x.s);
+  const unbeaten = ps.filter(s=>s.games >= 5 && s.wins === s.games);
+  const topWon = ps.slice().sort((x, y)=>y.won - x.won)[0];
+  const F = [];
+  F.push(["Het toernooi", `<b>${tot} games gespeeld</b> in ${games.length} wedstrijden. Gemiddeld ${nl(tot / games.length)} games per wedstrijd.`, "games"]);
+  if(big[0]) F.push(["Het toernooi", `<b>De grootste overwinning:</b> ${tbNames(tbWin(big[0]))} wonnen om ${big[0].t} met ${tbScore(big[0])} van ${tbNames(tbLose(big[0]))}.`, "groot"]);
+  if(zero) F.push(["Het toernooi", `<b>${zero} keer een brilletje.</b> ${zero === 1 ? "Een team ging" : "Zo vaak ging een team"} van de baan met 0 games.`, "bril"]);
+  if(close) F.push(["Het toernooi", `<b>Spanning tot het einde.</b> ${close} wedstrijden werden beslist met maar 1 game verschil.`, "spanning"]);
+  if(maxClimb >= 2) F.push(["Het toernooi", `<b>De grootste klimmer${climbers.length > 1 ? "s" : ""}:</b> ${tbList(climbers.map(s=>`${esc(s.name)} (level ${s.lv[0]} naar ${Math.min(...s.lv)})`))}. Dat is ${maxClimb} levels omhoog.`, "klimmer"]);
+  if(unbeaten.length) F.push(["Het toernooi", `<b>Ongeslagen:</b> ${tbList(unbeaten.map(s=>esc(s.name)))}. ${unbeaten.length > 1 ? "Zij wonnen" : "Won"} alle ${unbeaten[0].games} wedstrijden.`, "ongeslagen"]);
+  if(topWon) F.push(["Het toernooi", `<b>De meeste games gewonnen:</b> ${esc(topWon.name)}, met ${topWon.won} games.`, "meeste"]);
+  if(longest) F.push(["Het toernooi", `<b>De langste wedstrijd:</b> om ${longest.t} op level ${longest.c} wonnen ${tbNames(tbWin(longest))} met ${tbScore(longest)} van ${tbNames(tbLose(longest))}.`, "langste"]);
+  if(rounds.length > 1) F.push(["Het toernooi", `<b>De snelste ronde was ${rounds[0][0]}</b>, met gemiddeld ${nl(rounds[0][1])} games per wedstrijd. De rustigste was ${rounds[rounds.length - 1][0]}, met ${nl(rounds[rounds.length - 1][1])}.`, "ronde"]);
+  if(lv1.length && rest.length) F.push(["Het toernooi", `<b>Hoe hoger het level, hoe meer games.</b> Op level 1 gemiddeld ${nl(avg(lv1.map(g=>g.a + g.b)))} games per wedstrijd, op de andere levels ${nl(avg(rest.map(g=>g.a + g.b)))}.`, "level"]);
+  // heren en dames
+  const best = k => ps.filter(s=>s.g === k).sort((x, y)=>sal(y) - sal(x) || y.wins - x.wins);
+  const bd = best("D"), bh = best("H");
+  if(bd[0]) F.push(["Heren en dames", `<b>De sterkste dame:</b> ${esc(bd[0].name)}, met een saldo van ${sg(sal(bd[0]))}.${bd[1] ? ` Daarna ${esc(bd[1].name)} met ${sg(sal(bd[1]))}.` : ""}`, "dame"]);
+  if(bh[0]) F.push(["Heren en dames", `<b>De sterkste heer:</b> ${esc(bh[0].name)}, met een saldo van ${sg(sal(bh[0]))}.${bh[1] ? ` Daarna ${esc(bh[1].name)} met ${sg(sal(bh[1]))}.` : ""}`, "heer"]);
+  const typ = ps2 => ps2.map(tbG).sort().join("");
+  let mixed = 0, men = 0, ddW = 0, ddN = 0;
+  for(const g of games){ const a = typ(g.A), b = typ(g.B);
+    if(a === "DH" && b === "DH") mixed++; if(a === "HH" && b === "HH") men++;
+    if(a === "DD" && b !== "DD"){ ddN++; if(g.w === "A") ddW++; } if(b === "DD" && a !== "DD"){ ddN++; if(g.w === "B") ddW++; } }
+  F.push(["Heren en dames", `<b>Vaak gemengd.</b> In ${mixed} van de ${games.length} wedstrijden stond er aan beide kanten een heer en een dame.${men ? ` ${men} keer stonden er alleen heren op de baan.` : ""}`, "gemengd"]);
+  if(ddN) F.push(["Heren en dames", `<b>Damesteams.</b> Twee dames samen wonnen ${ddW} van hun ${ddN} wedstrijden.`, "damesteam"]);
+  const pct = k => { const L = ps.filter(s=>s.g === k), n = L.reduce((t, s)=>t + s.games, 0); return n ? Math.round(100 * L.reduce((t, s)=>t + s.wins, 0) / n) : null; };
+  if(pct("H") !== null && pct("D") !== null) F.push(["Heren en dames", `<b>In cijfers:</b> heren wonnen gemiddeld ${pct("H")}% van hun wedstrijden, dames ${pct("D")}%.`, "procent"]);
+  return {facts: F, P, tot, zero, players: ps.length};
+}
+function tbMyDay(games, P){
+  const me = selectedPlayer() || (lui.q || "").trim(); if(!me) return "";
+  const key = Object.keys(P).find(n=>n.toLowerCase() === me.toLowerCase()); if(!key) return "";
+  const s = P[key], st = statsList(), pos = st.findIndex(x=>(startSubName(x.name) || x.name).toLowerCase() === key.toLowerCase()) + 1;
+  const mine = games.filter(g=>[...g.A, ...g.B].some(p=>p.name === key && !p.buddy));
+  let prev = null;
+  const route = s.lv.map(c=>{ const cls = prev === null || prev === c ? "" : c < prev ? " up" : " down", ar = prev === null || prev === c ? "" : c < prev ? "↑" : "↓"; prev = c; return `<span class="tblv${cls}">${ar ? `<i>${ar}</i>` : ""}${c}</span>`; }).join("");
+  const bestG = mine.filter(g=>tbWin(g).some(p=>p.name === key)).sort((x, y)=>Math.abs(y.a - y.b) - Math.abs(x.a - x.b))[0];
+  const sal = s.won - s.lost;
+  return `<section class="tbme"><span class="kicker">Jouw dag</span><h3>${esc(key)}<span class="dot">.</span></h3>
+    <div class="tbroute">${route}</div>
+    <div class="tbtiles small"><div><b>${sal > 0 ? "+" : ""}${sal}</b><span>saldo</span></div><div><b>${s.wins} van ${s.games}</b><span>gewonnen</span></div><div><b>${pos || "?"}</b><span>plek in de stand</span></div></div>
+    ${bestG ? `<p>Je mooiste wedstrijd: om ${bestG.t} won je met ${tbScore(bestG)} samen met ${tbNames(tbWin(bestG).filter(p=>p.name !== key))}.</p>` : ""}</section>`;
+}
+function renderTerugblik(){ tbRender(document.getElementById("tbPop"), TBC); }
+function tbRender(root, cfg){
+  const q = sel => root.querySelector(sel);
+  const games = tbData(), f = tbFacts(games);
+  f.facts = f.facts.filter(x=>!(cfg.feiten[x[2]] && cfg.feiten[x[2]].uit)).map(x=>{ const o = cfg.feiten[x[2]]; return o && o.tekst.trim() ? [x[0], tbInline(o.tekst.trim()), x[2]] : x; });
+  q(".tb-title").innerHTML = cfg.titel.trim() ? tbInline(cfg.titel.trim()) : `${esc(state.tname || "Kerstpadel")}, bedankt<span class="dot">!</span>`;
+  q(".tb-intro").innerHTML = cfg.intro.trim() ? tbInline(cfg.intro.trim()) : ""; q(".tb-intro").hidden = !cfg.intro.trim();
+  q(".tb-bye").innerHTML = tbInline((cfg.groet.trim() || TB_DEF_BYE));
+  const champ = champNames(), w = prizeWinner(), gl = glazenwasser();
+  const card = (cls, lbl, who, sub) => `<div class="tbprize ${cls}"><span>${lbl}</span><b>${who}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  const prizes = (champ.length ? card("p1", "Kampioenen", champ.map(n=>pn(n)).join(" en "), "winnaars van de finale") : "")
+    + (w ? card("p2", "Beste saldo", pn(w), "") : "")
+    + (gl ? card("p3", "Glazenwassersprijs", gl.who.map(x=>pn(x.name)).join(" en "), "aanmoedigingsprijs") : "");
+  const groups = [...new Set(f.facts.map(x=>x[0]))];
+  q(".tb-body").innerHTML = `<div class="tbprizes">${prizes}</div>
+    <section><span class="kicker">De dag in cijfers</span><div class="tbtiles"><div><b>${f.tot}</b><span>games</span></div><div><b>${games.length}</b><span>wedstrijden</span></div><div><b>${f.players}</b><span>spelers</span></div><div><b>${f.zero}</b><span>brilletjes</span></div></div></section>
+    ${tbMyDay(games, f.P)}
+    ${groups.map(gr=>`<section><span class="kicker">${gr}</span><ol class="tbfacts">${f.facts.filter(x=>x[0] === gr).map(x=>`<li>${x[1]}</li>`).join("")}</ol></section>`).join("")}`;
+}
+function openTerugblik(){
+  renderTerugblik();
+  tbLoadPhoto();
+  checkMusic();
+  $("tbPop").hidden = false; document.documentElement.classList.add("tbopen"); $("tbPop").scrollTop = 0;
+}
+function closeTerugblik(){ if(tbAudio && !tbAudio.paused) tbAudio.pause(); $("tbPop").hidden = true; document.documentElement.classList.remove("tbopen"); renderLive(); }
+function maybeTerugblik(){
+  if(MODE !== "live" || PAYPAGE || !state.ranked || !$("tbPop").hidden || !TBC.aan) return;
+  if(!$("gate").hidden && !document.documentElement.classList.contains("closed")) return;
+  if(!tbData().length) return;
+  try{ if(sessionStorage.getItem(TB_KEY) === String(state.tid || "lokaal")) return; sessionStorage.setItem(TB_KEY, String(state.tid || "lokaal")); }catch(e){}
+  openTerugblik();
+}
+let tbPhotoUrl = null;
+async function tbLoadPhoto(){
+  const ph = $("tbPhoto"), lock = $("tbLock");
+  if(tbPhotoUrl){ ph.hidden = false; lock.hidden = true; return; }
+  let k = null; try{ k = localStorage.getItem(FOTO_KEY); }catch(e){}
+  if(k){ try{ tbPhotoUrl = await fotoOpen(k); ph.src = tbPhotoUrl; ph.hidden = false; lock.hidden = true; return; }catch(e){ try{ localStorage.removeItem(FOTO_KEY); }catch(x){} } }
+  ph.hidden = true; lock.hidden = false;
+}
+$("tbCodeGo").addEventListener("click", async ()=>{
+  const code = $("tbCode").value.trim(); if(!code){ $("tbCodeErr").textContent = "Vul de code in."; return; }
+  $("tbCodeErr").textContent = "Even geduld...";
+  try{ const k = await fotoKeyFrom(code); tbPhotoUrl = await fotoOpen(k); try{ localStorage.setItem(FOTO_KEY, k); }catch(e){}
+    $("tbPhoto").src = tbPhotoUrl; $("tbPhoto").hidden = false; $("tbLock").hidden = true; $("tbCodeErr").textContent = ""; }
+  catch(e){ $("tbCodeErr").textContent = "Deze code klopt niet."; }
+});
+$("tbCode").addEventListener("keydown", ev=>{ if(ev.key === "Enter") $("tbCodeGo").click(); });
+$("tbClose").addEventListener("click", closeTerugblik);
+$("tbGo").addEventListener("click", closeTerugblik);
+$("tbMusic").addEventListener("click", ()=>tbPlay());
+document.addEventListener("keydown", ev=>{ if(ev.key === "Escape" && !$("tbPop").hidden) closeTerugblik(); });
 function renderPayBanner(){
+  if(MODE === "live") setTimeout(()=>{ try{ maybeTerugblik(); }catch(e){ console.warn(e); } }, 0);
   const bn = $("payBanner"), me = selectedPlayer();
   if(!me || lui.view !== "me"){ bn.hidden = true; return; }
   const p = payOf(me);
@@ -2977,13 +3343,14 @@ function showGate(on){
 function updateGate(){ if(MODE === "admin" || PAYPAGE){ showGate(false); return; } showGate(gateCfg.aan && !gateOpen()); }
 function initGate(){
   if(MODE === "admin" || gateReady) return; gateReady = true;
-  const lg = document.querySelector(".lhead .pcb-logo"); if(lg) $("gateLogo").appendChild(lg.cloneNode(true));
+  const lg = document.querySelector(".lhead svg.pcb-logo"); if(lg) $("gateLogo").appendChild(lg.cloneNode(true)); try{ updateLogos(); }catch(e){}
   $("gateForm").addEventListener("submit", async ev=>{
     ev.preventDefault();
     const code = $("gateCode").value.trim();
     let h = ""; try{ h = await gateHashOf(code); }catch(e){}
     if(h && h === gateCfg.hash){
       try{ localStorage.setItem(GATE_KEY, gateCfg.hash); }catch(e){}
+      fotoKeyFrom(code).then(k=>{ try{ localStorage.setItem(FOTO_KEY, k); }catch(e){} }).catch(()=>{}).finally(()=>{ try{ maybeTerugblik(); }catch(e){} });
       showGate(false);
     } else {
       $("gateErr").textContent = code ? "Deze code klopt niet. Probeer het nog eens." : "Vul je code in.";
@@ -3004,6 +3371,25 @@ initGate();
 /* ---------- app voor spelers: dicht of live ---------- */
 // Dicht: kerstpadel.nl laat alleen een welkomstbericht zien. Beheer en de betaalpagina werken altijd.
 // Let op: dit is een scherm, geen beveiliging. De gegevens zelf blijven leesbaar voor wie technisch zoekt.
+/* ---------- logo: Padel Centrum Bol of Kerstpadel per jaar ---------- */
+const KP_LOGOS = {"2027":"kp2027.png","2028":"kp2028.png","2029":"kp2029.png","2030":"kp2030.png"};
+const LOGO_KEY = "kerstpadel-logo";
+let logoYear = (()=>{ try{ const v = localStorage.getItem(LOGO_KEY); return v && KP_LOGOS[v] ? v : ""; }catch(e){ return ""; } })();
+// naast elk Padel Centrum Bol logo een plaatje zetten; met een klasse op html kiezen we welke zichtbaar is
+function updateLogos(){
+  document.querySelectorAll("svg.pcb-logo").forEach(svg=>{
+    let img = svg.nextElementSibling;
+    if(!img || !img.classList.contains("kp-logo")){ img = document.createElement("img"); img.className = "kp-logo"; img.alt = "Kerstpadel"; svg.after(img); }
+    if(logoYear){ img.src = KP_LOGOS[logoYear]; img.alt = "Kerstpadel " + logoYear; }
+  });
+  document.documentElement.classList.toggle("kplogo", !!logoYear);
+  const sel = document.getElementById("logoSel"); if(sel && document.activeElement !== sel) sel.value = logoYear;
+}
+function applyLogo(v){
+  logoYear = v && typeof v.jaar === "string" && KP_LOGOS[v.jaar] ? v.jaar : "";
+  try{ localStorage.setItem(LOGO_KEY, logoYear); }catch(e){}
+  updateLogos();
+}
 const OPEN_KEY = "kerstpadel-open";
 let appOpen = (()=>{ try{ const v = localStorage.getItem(OPEN_KEY); if(v !== null) return v === "1"; }catch(e){} return false; })();
 function applyOpening(v){
@@ -3014,6 +3400,21 @@ function applyOpening(v){
 let liveArm = false, liveArmT = null;
 // muziek op het welkomscherm: alleen na een tik (browsers spelen nooit vanzelf geluid af)
 const MUSIC_SRC = "muziek.mp3";
+const TB_PHOTO = "terugblik.enc";
+const FOTO_KEY = "kerstpadel-fotosleutel";
+// sleutel voor de foto afleiden uit de code (niet uit de hash: die staat openbaar)
+async function fotoKeyFrom(code){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("kerstpadel-foto-v1"), iterations: 200000}, base, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+async function fotoOpen(keyB64){
+  const raw = Uint8Array.from(atob(keyB64), c=>c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+  const buf = new Uint8Array(await (await fetch(TB_PHOTO, {cache: "no-store"})).arrayBuffer());
+  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, key, buf.slice(12));
+  return URL.createObjectURL(new Blob([plain], {type: "image/jpeg"}));
+}
 let music = null, musicChecked = false;
 function checkMusic(){
   if(musicChecked) return; musicChecked = true;
@@ -3023,6 +3424,7 @@ function renderMusicBtn(){
   const on = !!(music && !music.paused);
   $("musicBtn").setAttribute("aria-pressed", String(on)); $("musicBtn").classList.toggle("on", on);
   $("musicBtn").querySelector("span").textContent = on ? "Zet de muziek uit" : "Zet de muziek aan";
+
 }
 $("musicBtn").addEventListener("click", ()=>{
   if(!music){ music = new Audio(MUSIC_SRC); music.loop = true; music.volume = .85;
@@ -3034,7 +3436,7 @@ function updateClosed(){
   if(MODE === "admin"){ renderLiveSw(); return; }
   const shut = !PAYPAGE && !appOpen;
   if(shut) checkMusic(); else if(music && !music.paused) music.pause();
-  if(shut && !$("closedLogo").children.length){ const lg = document.querySelector(".lhead .pcb-logo"); if(lg) $("closedLogo").appendChild(lg.cloneNode(true)); }
+  if(shut && !$("closedLogo").children.length){ const lg = document.querySelector(".lhead .pcb-logo"); if(lg) $("closedLogo").appendChild(lg.cloneNode(true)); try{ updateLogos(); }catch(e){} }
   $("closedScr").hidden = !shut; document.documentElement.classList.toggle("closed", shut);
   if(shut) $("gate").hidden = true; else updateGate();
 }
@@ -3045,6 +3447,15 @@ function renderLiveSw(){
   $("liveSub").textContent = liveArm ? (appOpen ? "Tik nog een keer om dicht te zetten" : "Tik nog een keer om live te zetten")
     : (appOpen ? "Iedereen kan meekijken" : "Spelers zien alleen het welkomstbericht");
 }
+updateLogos();
+if(MODE === "admin") $("logoSel").addEventListener("change", async ev=>{
+  const v = ev.target.value;
+  if(!canWrite()){ ev.target.value = logoYear; toast("Log eerst in als beheerder."); return; }
+  try{
+    if(SYNC && SYNC.saveLogo) await SYNC.saveLogo(v);
+    applyLogo({jaar: v}); toast(v ? `Logo Kerstpadel ${v} staat nu op alle schermen.` : "Logo Padel Centrum Bol staat nu op alle schermen.", true);
+  }catch(e){ ev.target.value = logoYear; syncErr(e); }
+});
 if(MODE === "admin") $("liveSw").addEventListener("click", async ev=>{
   ev.stopPropagation();
   if(!canWrite()){ toast("Log eerst in als beheerder."); return; }
@@ -3214,6 +3625,8 @@ function boot(){
     if(SYNC.listenReglement) SYNC.listenReglement(applyReglement);
     if(SYNC.listenToegang) SYNC.listenToegang(applyToegang);
     if(SYNC.listenOpening) SYNC.listenOpening(applyOpening);
+    if(SYNC.listenLogo) SYNC.listenLogo(applyLogo);
+    if(SYNC.listenTerugblik) SYNC.listenTerugblik(applyTerugblikCfg);
     if(SYNC.listenLinks) SYNC.listenLinks(applyLinks);
     if(MODE === "admin"){
       SYNC.onAuth((user, admin)=>{ IS_ADMIN = admin; showLogin(!admin, user); $("logoutBtn").hidden = !user; $("smWho").textContent = user ? (user.email || "Ingelogd") : "Niet ingelogd"; renderAll(); });
@@ -3298,6 +3711,12 @@ if (!conf || !conf.apiKey || String(conf.apiKey).startsWith("VUL")) {
       // app voor spelers dicht of live (app/opening). Zonder document staat de app dicht.
       listenOpening(cb) { fs.onSnapshot(fs.doc(db, "app", "opening"), (d) => cb(d.exists() ? d.data() : null), (e) => console.warn("Opening laden mislukt", e)); },
       saveOpening: (open) => fs.setDoc(fs.doc(db, "app", "opening"), { open }),
+      // logo (app/logo): leeg = Padel Centrum Bol, anders het jaar van het Kerstpadel logo
+      listenLogo(cb) { fs.onSnapshot(fs.doc(db, "app", "logo"), (d) => cb(d.exists() ? d.data() : null), (e) => console.warn("Logo laden mislukt", e)); },
+      saveLogo: (jaar) => fs.setDoc(fs.doc(db, "app", "logo"), { jaar }),
+      // terugblik (app/terugblik): aan of uit, muziek en eigen teksten
+      listenTerugblik(cb) { fs.onSnapshot(fs.doc(db, "app", "terugblik"), (d) => cb(d.exists() ? d.data() : null), (e) => console.warn("Terugblik laden mislukt", e)); },
+      saveTerugblik: (c) => fs.setDoc(fs.doc(db, "app", "terugblik"), { aan: c.aan, muziek: c.muziek, titel: c.titel, intro: c.intro, groet: c.groet, feiten: c.feiten }),
       listenToegang(cb) { fs.onSnapshot(fs.doc(db, "app", "toegang"), (d) => cb(d.exists() ? d.data() : null), (e) => console.warn("Toegangscode laden mislukt", e)); },
       getToegangCode: async () => { const d = await fs.getDoc(fs.doc(db, "app", "toegangbeheer")); return d.exists() ? (d.data().code || null) : null; },
       saveToegang: async (hash, aan, code) => {
