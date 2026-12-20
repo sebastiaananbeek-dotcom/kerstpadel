@@ -1130,6 +1130,14 @@ html.tbopen body{overflow:hidden}
 .tbprevroot{padding:14px 14px 30px}
 .tbprevphoto{aspect-ratio:720/365;border-radius:16px;background:var(--panel);border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:10px}
 .tbfillbtn{align-self:flex-start;margin-bottom:6px}
+.tbpop{z-index:300}
+.tbme h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tbother{font:700 .72rem var(--body);letter-spacing:.04em;text-transform:none;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tbpickp{margin:0 0 12px !important;color:#e8e5d4}
+.tbname{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.tbsug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tbsug button{padding:8px 12px;border-radius:999px;border:1px solid var(--lime);background:transparent;color:var(--lime);font:700 .9rem var(--body);cursor:pointer}
+.tbnone{color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -1492,7 +1500,7 @@ html.tbopen body{overflow:hidden}
 
 <div class="tbpop" id="tbPop" hidden role="dialog" aria-modal="true" aria-labelledby="tbTitle">
   <div class="tbwrap">
-    <button type="button" class="tbx" id="tbClose" aria-label="Sluiten">×</button>
+    <button type="button" class="tbx" id="tbClose" aria-label="Naar de app" hidden>×</button>
     <div class="tbphotobox" id="tbPhotoBox"><img class="tbphoto" id="tbPhoto" alt="Groepsfoto van alle spelers" hidden>
       <div class="tblock" id="tbLock" hidden><b>De groepsfoto</b><span>Vul de code in om de foto te zien.</span><div class="tblockrow"><input id="tbCode" inputmode="numeric" autocomplete="off" placeholder="code" aria-label="Code"><button type="button" id="tbCodeGo">Toon foto</button></div><small id="tbCodeErr"></small></div></div>
     <div class="tbhead"><span class="kicker">Terugblik</span><h2 class="tb-title" id="tbTitle"></h2><p class="tb-intro" id="tbIntro"></p></div>
@@ -2878,7 +2886,7 @@ function tbFillForm(){
   const facts = state.ranked ? tbFacts(tbData()).facts : [];
   const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
   $("tbFeitIn").innerHTML = facts.length ? facts.map((x, i)=>{ const o = TBC.feiten[x[2]] || {tekst: "", uit: false};
-    return `<div class="tbfeit${o.uit ? " uit" : ""}"><div class="tbfeithead"><b>${i + 1}. ${esc(x[0])}</b><label class="chk"><input type="checkbox" data-f="${x[2]}"${o.uit ? " checked" : ""}> Verbergen</label></div>
+    return `<div class="tbfeit${o.uit ? " uit" : ""}"><div class="tbfeithead"><b>Feitje ${i + 1}</b><label class="chk"><input type="checkbox" data-f="${x[2]}"${o.uit ? " checked" : ""}> Verbergen</label></div>
       <textarea data-f="${x[2]}" rows="2" placeholder="${esc(plain(x[1]))}">${esc(o.tekst)}</textarea></div>`; }).join("")
     : `<p class="note">Er zijn nog geen uitslagen, dus nog geen feitjes.</p>`;
   tbFillMusic(); tbDirty = false; $("tbNote").textContent = ""; tbPreview();
@@ -2938,6 +2946,7 @@ function tbClean(v){
   const f = {}; if(v.feiten && typeof v.feiten === "object") for(const [k, x] of Object.entries(v.feiten)) if(x && typeof x === "object") f[k] = {tekst: typeof x.tekst === "string" ? x.tekst : "", uit: x.uit === true};
   return {aan: v.aan === true, muziek: tbOkMusic(v.muziek) ? v.muziek : "", titel: typeof v.titel === "string" ? v.titel : "", intro: typeof v.intro === "string" ? v.intro : "", groet: typeof v.groet === "string" ? v.groet : "", feiten: f};
 }
+setTimeout(()=>{ try{ maybeTerugblik(); }catch(e){} }, 0);
 function applyTerugblikCfg(v){
   TBC = tbClean(v); try{ localStorage.setItem(TB_CFG, JSON.stringify(TBC)); }catch(e){}
   if(MODE === "admin"){ if(!$("tbAdmin").hidden && !tbDirty) tbFillForm(); }
@@ -3020,18 +3029,32 @@ function tbFacts(games){
   return {facts: F, P, tot, zero, players: ps.length};
 }
 function tbMyDay(games, P){
-  const me = selectedPlayer() || (lui.q || "").trim(); if(!me) return "";
-  const key = Object.keys(P).find(n=>n.toLowerCase() === me.toLowerCase()); if(!key) return "";
+  const me = selectedPlayer() || (lui.q || "").trim();
+  const key = me ? Object.keys(P).find(n=>n.toLowerCase() === me.toLowerCase()) : null;
+  if(!key) return tbPicker(P, "");
   const s = P[key], st = statsList(), pos = st.findIndex(x=>(startSubName(x.name) || x.name).toLowerCase() === key.toLowerCase()) + 1;
   const mine = games.filter(g=>[...g.A, ...g.B].some(p=>p.name === key && !p.buddy));
   let prev = null;
   const route = s.lv.map(c=>{ const cls = prev === null || prev === c ? "" : c < prev ? " up" : " down", ar = prev === null || prev === c ? "" : c < prev ? "↑" : "↓"; prev = c; return `<span class="tblv${cls}">${ar ? `<i>${ar}</i>` : ""}${c}</span>`; }).join("");
   const bestG = mine.filter(g=>tbWin(g).some(p=>p.name === key)).sort((x, y)=>Math.abs(y.a - y.b) - Math.abs(x.a - x.b))[0];
   const sal = s.won - s.lost;
-  return `<section class="tbme"><span class="kicker">Jouw dag</span><h3>${esc(key)}<span class="dot">.</span></h3>
+  return `<section class="tbme"><span class="kicker">Jouw dag</span><h3><span>${esc(key)}<span class="dot">.</span></span><button type="button" class="tbother" data-tbname="">Andere naam</button></h3>
     <div class="tbroute">${route}</div>
     <div class="tbtiles small"><div><b>${sal > 0 ? "+" : ""}${sal}</b><span>saldo</span></div><div><b>${s.wins} van ${s.games}</b><span>gewonnen</span></div><div><b>${pos || "?"}</b><span>plek in de stand</span></div></div>
     ${bestG ? `<p>Je mooiste wedstrijd: om ${bestG.t} won je met ${tbScore(bestG)} samen met ${tbNames(tbWin(bestG).filter(p=>p.name !== key))}.</p>` : ""}</section>`;
+}
+// naam kiezen in de terugblik
+function tbPicker(P, q){
+  const names = Object.keys(P).sort((a, b)=>a.localeCompare(b, "nl", {sensitivity: "base"}));
+  return `<section class="tbme tbpick"><span class="kicker">Jouw dag</span><h3><span>Kies je naam<span class="dot">.</span></span></h3>
+    <p class="tbpickp">Dan zie je je eigen statistieken: je route langs de levels, je saldo, je plek in de stand en je mooiste wedstrijd.</p>
+    <input class="tbname" type="search" placeholder="Typ je naam" autocomplete="off" aria-label="Typ je naam" value="${esc(q)}">
+    <div class="tbsug">${tbSugHtml(names, q)}</div></section>`;
+}
+function tbSugHtml(names, q){
+  q = (q || "").trim().toLowerCase(); if(!q) return "";
+  const hit = names.filter(n=>n.toLowerCase().includes(q)).sort((a, b)=>(a.toLowerCase().startsWith(q) ? 0 : 1) - (b.toLowerCase().startsWith(q) ? 0 : 1)).slice(0, 8);
+  return hit.length ? hit.map(n=>`<button type="button" data-tbname="${esc(n)}">${esc(n)}</button>`).join("") : `<span class="tbnone">Geen naam gevonden.</span>`;
 }
 function renderTerugblik(){ tbRender(document.getElementById("tbPop"), TBC); }
 function tbRender(root, cfg){
@@ -3050,7 +3073,7 @@ function tbRender(root, cfg){
   q(".tb-body").innerHTML = `<div class="tbprizes">${prizes}</div>
     <section><span class="kicker">De dag in cijfers</span><div class="tbtiles"><div><b>${f.tot}</b><span>games</span></div><div><b>${games.length}</b><span>wedstrijden</span></div><div><b>${f.players}</b><span>spelers</span></div><div><b>${f.zero}</b><span>brilletjes</span></div></div></section>
     ${tbMyDay(games, f.P)}
-    ${groups.map(gr=>`<section><span class="kicker">${gr}</span><ol class="tbfacts">${f.facts.filter(x=>x[0] === gr).map(x=>`<li>${x[1]}</li>`).join("")}</ol></section>`).join("")}`;
+    ${f.facts.length ? `<section><span class="kicker">Feitjes</span><ol class="tbfacts">${f.facts.map(x=>`<li>${x[1]}</li>`).join("")}</ol></section>` : ""}`;
 }
 function openTerugblik(){
   renderTerugblik();
@@ -3058,12 +3081,12 @@ function openTerugblik(){
   checkMusic();
   $("tbPop").hidden = false; document.documentElement.classList.add("tbopen"); $("tbPop").scrollTop = 0;
 }
-function closeTerugblik(){ if(tbAudio && !tbAudio.paused) tbAudio.pause(); $("tbPop").hidden = true; document.documentElement.classList.remove("tbopen"); renderLive(); }
+function closeTerugblik(){ tbLeft = true; if(tbAudio && !tbAudio.paused) tbAudio.pause(); $("tbPop").hidden = true; document.documentElement.classList.remove("tbopen"); renderLive(); }
+// wie op Naar de app drukt, blijft in de app tot de pagina opnieuw wordt geopend
+let tbLeft = false;
 function maybeTerugblik(){
   if(MODE !== "live" || PAYPAGE || !state.ranked || !$("tbPop").hidden || !TBC.aan) return;
-  if(!$("gate").hidden && !document.documentElement.classList.contains("closed")) return;
-  if(!tbData().length) return;
-  try{ if(sessionStorage.getItem(TB_KEY) === String(state.tid || "lokaal")) return; sessionStorage.setItem(TB_KEY, String(state.tid || "lokaal")); }catch(e){}
+  if(!tbData().length || tbLeft) return;
   openTerugblik();
 }
 let tbPhotoUrl = null;
@@ -3082,6 +3105,18 @@ $("tbCodeGo").addEventListener("click", async ()=>{
 $("tbCode").addEventListener("keydown", ev=>{ if(ev.key === "Enter") $("tbCodeGo").click(); });
 $("tbClose").addEventListener("click", closeTerugblik);
 $("tbGo").addEventListener("click", closeTerugblik);
+$("tbPop").addEventListener("input", ev=>{
+  const inp = ev.target.closest(".tbname"); if(!inp) return;
+  const names = Object.keys(tbFacts(tbData()).P), box = inp.parentElement.querySelector(".tbsug");
+  const exact = names.find(n=>n.toLowerCase() === inp.value.trim().toLowerCase());
+  box.innerHTML = tbSugHtml(names.sort((a, b)=>a.localeCompare(b, "nl", {sensitivity: "base"})), inp.value);
+  if(exact && names.filter(n=>n.toLowerCase().includes(inp.value.trim().toLowerCase())).length === 1){ lui.q = exact; lsave(); renderTerugblik(); }
+});
+$("tbPop").addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-tbname]"); if(!b) return;
+  lui.q = b.dataset.tbname; lsave(); renderTerugblik();
+  const sec = $("tbPop").querySelector(".tbme"); if(sec){ if(!lui.q){ const i = sec.querySelector(".tbname"); if(i) i.focus(); } else sec.scrollIntoView({block: "start", behavior: "smooth"}); }
+});
 $("tbMusic").addEventListener("click", ()=>tbPlay());
 document.addEventListener("keydown", ev=>{ if(ev.key === "Escape" && !$("tbPop").hidden) closeTerugblik(); });
 function renderPayBanner(){
