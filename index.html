@@ -1267,7 +1267,7 @@ html.tbopen body{overflow:hidden}
         <label class="regedit"><span>Groet onderaan</span><textarea id="tbGroetIn" rows="2" maxlength="500"></textarea></label>
       </div>
       <div class="regprev"><span>Zo zien spelers het</span><div class="tbphone"><div class="tbwrap tbprevroot" id="tbPrev">
-        <div class="tbprevphoto" id="tbPrevPhoto">Groepsfoto (alleen te zien met de code)</div>
+        <img class="tbphoto" id="tbPrevPhoto" alt="Groepsfoto">
         <div class="tbhead"><span class="kicker">Terugblik</span><h2 class="tb-title"></h2><p class="tb-intro"></p></div>
         <button type="button" class="tbmusic" tabindex="-1"><span>Zet de muziek aan</span></button>
         <div class="tb-body"></div>
@@ -2898,7 +2898,7 @@ async function tbLoadMusicList(){
   const keep = $("tbMuz").value; tbFillMusic(); if(keep !== undefined) $("tbMuz").value = keep;
 }
 function tbOpenAdmin(){ if(!tbDirty) tbFillForm(); if(tbMuzList === null) tbLoadMusicList(); }
-function tbPreview(){ const root = $("tbPrev"); if(!state.ranked){ root.querySelector(".tb-body").innerHTML = `<p class="note">Nog geen toernooi.</p>`; return; } tbRender(root, tbFormCfg()); }
+function tbPreview(){ const root = $("tbPrev"); if(!$("tbPrevPhoto").getAttribute("src")) $("tbPrevPhoto").src = TB_PHOTO; if(!state.ranked){ root.querySelector(".tb-body").innerHTML = `<p class="note">Nog geen toernooi.</p>`; return; } tbRender(root, tbFormCfg()); }
 function tbChanged(){ tbDirty = true; $("tbNote").textContent = "Nog niet opgeslagen."; clearTimeout(tbPrevT); tbPrevT = setTimeout(tbPreview, 250); }
 $("tbAdmin").addEventListener("input", ev=>{ if(ev.target.matches("input,textarea,select")){ if(ev.target.type === "checkbox") ev.target.closest(".tbfeit").classList.toggle("uit", ev.target.checked); tbChanged(); } });
 $("tbFillFacts").addEventListener("click", ()=>{
@@ -3068,11 +3068,9 @@ function maybeTerugblik(){
 }
 let tbPhotoUrl = null;
 async function tbLoadPhoto(){
-  const ph = $("tbPhoto"), lock = $("tbLock");
-  if(tbPhotoUrl){ ph.hidden = false; lock.hidden = true; return; }
-  let k = null; try{ k = localStorage.getItem(FOTO_KEY); }catch(e){}
-  if(k){ try{ tbPhotoUrl = await fotoOpen(k); ph.src = tbPhotoUrl; ph.hidden = false; lock.hidden = true; return; }catch(e){ try{ localStorage.removeItem(FOTO_KEY); }catch(x){} } }
-  ph.hidden = true; lock.hidden = false;
+  const ph = $("tbPhoto"); $("tbLock").hidden = true;
+  if(!ph.getAttribute("src")){ ph.onload = ()=>{ ph.hidden = false; }; ph.onerror = ()=>{ ph.hidden = true; }; ph.src = TB_PHOTO; }
+  else ph.hidden = !ph.complete || !ph.naturalWidth;
 }
 $("tbCodeGo").addEventListener("click", async ()=>{
   const code = $("tbCode").value.trim(); if(!code){ $("tbCodeErr").textContent = "Vul de code in."; return; }
@@ -3400,7 +3398,7 @@ function applyOpening(v){
 let liveArm = false, liveArmT = null;
 // muziek op het welkomscherm: alleen na een tik (browsers spelen nooit vanzelf geluid af)
 const MUSIC_SRC = "muziek.mp3";
-const TB_PHOTO = "terugblik.enc";
+const TB_PHOTO = "terugblik.jpg";
 const FOTO_KEY = "kerstpadel-fotosleutel";
 // sleutel voor de foto afleiden uit de code (niet uit de hash: die staat openbaar)
 async function fotoKeyFrom(code){
